@@ -267,6 +267,15 @@ class ExtraLoadTest {
     }
 
     @Test
+    fun evEnergyIsSplitBetweenBothHoursOfAutumnDstSwitch() {
+        val ts = at(2025, 10, 26, 2)
+        val records = listOf(rec(ts), rec(ts))
+        // 10 km x 18 kWh/100 km = 1.8 kWh, all of it in the repeated hour.
+        val extra = ExtraLoads.hourly(records, ExtraLoad(evKmPerDay = 10.0, evStartHour = 2))
+        assertEquals(1.8, ExtraLoads.apply(records, extra).sumOf { it.poborPrzed }, eps)
+    }
+
+    @Test
     fun applyAddsImportAndAbsorbsExport() {
         val ts = at(2024, 5, 1, 12)
         val r = rec(ts, pp = 1.0, op = 3.0, p = 0.0, o = 2.0)

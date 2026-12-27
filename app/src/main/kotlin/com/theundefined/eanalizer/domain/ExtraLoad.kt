@@ -44,10 +44,14 @@ object ExtraLoads {
             0.165,
         )
 
-    /** Extra kWh per hour of [records] (hours without data get nothing). */
+    /**
+     * Extra kWh per record of each hour in [records] (hours without data get nothing). The car's
+     * energy is split between the two records of the hour repeated by the autumn DST switch.
+     */
     fun hourly(records: List<HourlyRecord>, load: ExtraLoad): Map<LocalDateTime, Double> {
         val out = HashMap<LocalDateTime, Double>()
-        val present = records.mapTo(HashSet()) { it.timestamp }
+        val counts = records.groupingBy { it.timestamp }.eachCount()
+        val present = counts.keys
         if (load.heatPumpAnnualKwh > 0) {
             for (ts in present) {
                 val m = YearMonth.from(ts)
@@ -65,7 +69,7 @@ object ExtraLoads {
                 var ts = date.atTime(load.evStartHour.coerceIn(0, 23), 0)
                 while (left > 1e-9) {
                     val e = minOf(left, power)
-                    if (ts in present) out.merge(ts, e, Double::plus)
+                    counts[ts]?.let { n -> out.merge(ts, e / n, Double::plus) }
                     left -= e
                     ts = ts.plusHours(1)
                 }
