@@ -61,6 +61,42 @@ class EneaCsvParserTest {
         assertEquals(9.0, m[1].poborPrzed, 0.0)
     }
 
+    /** Rows of 2025-10-26 (autumn DST switch) with both 02:00 hours. */
+    private fun autumnDay(first: String, second: String): List<HourlyRecord> {
+        val header = TestData.ENEA_CSV.lineSequence().first()
+        fun row(hour: String, kwh: String) =
+            "\"=\"\"2025-10-26 $hour:59\"\"\";\"$kwh\";\"0,0\";\"$kwh\";\"0,0\"\n"
+        val rows = row("01", "0,1") + row("02", first) + row("02", second) + row("03", "0,4")
+        return EneaCsvParser.parse(header + "\n" + rows)
+    }
+
+    @Test
+    fun mergeKeepsBothHoursOfAutumnDstSwitch() {
+        val m = mergeRecords(listOf(autumnDay("0,2", "0,3")))
+        assertEquals(listOf(1, 2, 2, 3), m.map { it.timestamp.hour })
+        assertEquals(listOf(0.1, 0.2, 0.3, 0.4), m.map { it.pobor })
+        // Equal volumes are still two separate hours.
+        assertEquals(4, mergeRecords(listOf(autumnDay("0,2", "0,2"))).size)
+    }
+
+    @Test
+    fun mergeCountsTheSameFileOnce() {
+        val day = autumnDay("0,2", "0,3")
+        assertEquals(day, mergeRecords(listOf(day, day)))
+        // A newer file replaces both 02:00 hours.
+        val newer = autumnDay("0,5", "0,6")
+        assertEquals(newer, mergeRecords(listOf(day, newer)))
+    }
+
+    @Test
+    fun mergeDropsOtherRepeatsWithinOneFile() {
+        val hours = listOf(at(2025, 10, 26, 3), at(2025, 10, 19, 2), at(2025, 3, 30, 2))
+        for (ts in hours) {
+            val file = listOf(rec(ts, 1.0), rec(ts, 2.0))
+            assertEquals(listOf(rec(ts, 2.0)), mergeRecords(listOf(file)))
+        }
+    }
+
     @Test
     fun decodesFileEncodings() {
         val csv = TestData.ENEA_CSV + "ąę"

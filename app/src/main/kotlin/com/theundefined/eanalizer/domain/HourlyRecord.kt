@@ -1,5 +1,6 @@
 package com.theundefined.eanalizer.domain
 
+import java.time.DayOfWeek
 import java.time.LocalDateTime
 
 /**
@@ -14,9 +15,22 @@ data class HourlyRecord(
     val oddanie: Double,
 )
 
-/** Concatenates parsed files, sorts by time and drops duplicate timestamps (last one wins). */
+/**
+ * Concatenates parsed files sorted by time. An hour present in several files is taken only from the
+ * last one. Within one file the last row of an hour wins, except the hour repeated by the autumn
+ * DST switch: both of its rows are kept, each has its own volumes. (eanalizer keeps every repeat
+ * within a file; here files may be spreadsheet re-exports with accidentally repeated rows.)
+ */
 fun mergeRecords(files: List<List<HourlyRecord>>): List<HourlyRecord> {
-    val byTs = LinkedHashMap<LocalDateTime, HourlyRecord>()
-    files.forEach { file -> file.forEach { byTs[it.timestamp] = it } }
-    return byTs.values.sortedBy { it.timestamp }
+    val byTs = HashMap<LocalDateTime, List<HourlyRecord>>()
+    for (file in files) {
+        for ((ts, rows) in file.groupBy { it.timestamp }) {
+            byTs[ts] = rows.takeLast(if (isRepeatedDstHour(ts)) 2 else 1)
+        }
+    }
+    return byTs.toSortedMap().values.flatten()
 }
+
+/** 02:00 on the last Sunday of October, which occurs twice in local time. */
+private fun isRepeatedDstHour(ts: LocalDateTime): Boolean =
+    ts.hour == 2 && ts.monthValue == 10 && ts.dayOfMonth >= 25 && ts.dayOfWeek == DayOfWeek.SUNDAY
