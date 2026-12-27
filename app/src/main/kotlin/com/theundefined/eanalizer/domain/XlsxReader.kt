@@ -31,7 +31,7 @@ object XlsxReader {
                 while (true) {
                     val e = zip.nextEntry ?: break
                     if (e.name == "xl/sharedStrings.xml" || e.name.startsWith("xl/worksheets/")) {
-                        val data = zip.readNBytes(MAX_ENTRY_BYTES + 1)
+                        val data = zip.readAtMost(MAX_ENTRY_BYTES + 1)
                         if (data.size <= MAX_ENTRY_BYTES) entries[e.name] = data
                     }
                 }

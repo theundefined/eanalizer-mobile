@@ -18,8 +18,8 @@ import com.theundefined.eanalizer.data.remote.SessionExpiredException
 import com.theundefined.eanalizer.domain.BackupZip
 import com.theundefined.eanalizer.domain.DemoData
 import com.theundefined.eanalizer.domain.XlsxReader
+import com.theundefined.eanalizer.domain.readAtMost
 import io.sentry.Sentry
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -45,18 +45,6 @@ private val syncLock = Mutex()
 /** Imported files are a year of hourly rows (~1 MB); anything far larger is not an Enea CSV. */
 private const val XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 private const val MAX_IMPORT_BYTES = 20 * 1024 * 1024
-
-/** `readNBytes` needs API 33. */
-private fun InputStream.readAtMost(limit: Int): ByteArray {
-    val out = ByteArrayOutputStream()
-    val buf = ByteArray(64 * 1024)
-    while (out.size() < limit) {
-        val n = read(buf, 0, minOf(buf.size, limit - out.size()))
-        if (n < 0) break
-        out.write(buf, 0, n)
-    }
-    return out.toByteArray()
-}
 
 /** Result of a sync: years downloaded now and years that Enea returned empty. */
 data class SyncResult(val downloaded: List<Int>, val empty: List<Int>)
