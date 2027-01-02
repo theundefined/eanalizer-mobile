@@ -75,7 +75,7 @@
     <string name="export_before">Export before balancing</string>
     <string name="unused_credit">Unused net-metering credit</string>
     <string name="zone">Zone</string>
-    <string name="zone_price">Price</string>
+    <string name="zone_price">Avg price</string>
     <string name="from_grid">Import</string>
     <string name="to_grid">Export</string>
     <string name="zone_cost">Cost</string>
@@ -116,7 +116,7 @@
     <string name="share_title">Share CSV file</string>
 
     <!-- Compare -->
-    <string name="compare_info">Cost in the selected period with the current settlement settings, without simulated storage. The tariff comparison with storage is in the details on the storage screen. Reserve is the kWh you can still draw in a zone without paying its rate (storage credit left after covering the draw).</string>
+    <string name="compare_info">Cost in the selected period with the current settlement settings, without simulated storage, at the prices of the time or today\'s prices — chosen in Settings. The tariff comparison with storage is in the details on the storage screen. Reserve is the kWh you can still draw in a zone without paying its rate (storage credit left after covering the draw).</string>
     <string name="cmp_drawn">Drawn from grid in total</string>
     <string name="cmp_covered_kwh">Covered by credit (net metering)</string>
     <string name="cmp_energy_active">Active energy</string>
@@ -143,7 +143,7 @@
     <string name="legend_export">Export</string>
     <string name="chart_hint">Tap a bar to see its values</string>
     <string name="chart_value">%1$s: import %2$s, export %3$s</string>
-    <string name="chart_zones">%1$s tariff zones (darker colour = pricier zone):</string>
+    <string name="chart_zones">%1$s tariff zones (today\'s prices, darker colour = pricier zone):</string>
     <string name="chart_zone_item">%1$s, %2$s/kWh</string>
     <string name="chart_zone_unknown">outside tariff zones</string>
     <string name="before_after_hint">Values before hourly balancing; in brackets — after balancing.</string>
@@ -156,8 +156,8 @@
     <string name="and_more">…and %1$d more</string>
 
     <!-- Tariffs -->
-    <string name="tariffs_info">Gross prices zł/kWh; fixed fee zł/month. Hours [from, to), overnight when from &gt; to.</string>
-    <string name="reset_tariffs">Restore defaults</string>
+    <string name="tariffs_info">Enea tariffs since 2021 are built in, including the price freeze. Your own constant prices replace the built-in ones for the whole period, separately for each tariff. Gross prices zł/kWh, fixed fee zł/month for the household set in Settings. In your own prices hours are [from, to), overnight when from &gt; to.</string>
+    <string name="reset_tariffs">Delete all own prices</string>
     <string name="tariff_name">Tariff</string>
     <string name="zone_name">Zone</string>
     <string name="day_type">Days</string>
@@ -171,6 +171,66 @@
     <string name="dist_fee">Fixed fee [zł/month]</string>
     <string name="zone_hours">%1$s, %2$d–%3$d</string>
     <string name="zone_prices">%1$s + %2$s zł/kWh, %3$s zł/month</string>
+    <string name="zone_prices_kwh">%1$s + %2$s zł/kWh</string>
+    <string name="zone_hours_week">%1$s, workdays %2$s, weekends and holidays %3$s</string>
+    <string name="zone_hours_workdays">%1$s, workdays %2$s</string>
+    <string name="tariff_own_title">%1$s — own prices</string>
+    <string name="tariff_use_builtin">Back to the built-in prices</string>
+    <string name="tariff_set_own">Set own prices</string>
+    <string name="tariff_overridden">Not used — this tariff has own prices.</string>
+    <string name="tariffs_builtin_range">Built-in prices %1$s – %2$s</string>
+    <string name="tariffs_builtin_today">In force today. Arrows: earlier and later periods.</string>
+    <string name="tariffs_earlier">Earlier period</string>
+    <string name="tariffs_later">Later period</string>
+    <string name="tariff_within_limit">Up to the %1$s kWh limit: %2$s</string>
+    <string name="tariff_above_limit">Above the limit: %1$s</string>
+    <string name="tariff_fixed_fee">Fixed fee %1$s zł/month</string>
+    <string name="tariff_fixed_fee_limit">Fixed fee %1$s zł/month, once the limit is used up %2$s zł/month</string>
+    <string name="tariff_provisional">Provisional energy prices — the tariff is not approved yet, the previous one is used.</string>
+
+    <!-- Prices used by a result -->
+    <string name="prices_own">Prices: your own, constant over the whole period.</string>
+    <string name="prices_current">Prices: today\'s (%1$s) for the whole period, without the past price freeze.</string>
+    <string name="prices_span">Prices %1$s – %2$s: %3$s</string>
+    <string name="prices_tariff">tariff</string>
+    <string name="prices_capped">maximum energy price</string>
+    <string name="prices_frozen">frozen up to a kWh limit</string>
+    <string name="prices_changes">(rate changes: %1$s)</string>
+    <string name="prices_limit">limit %1$s kWh: %2$s within, %3$s kWh above</string>
+    <string name="prices_limit_credit">limit %1$s kWh on energy after the credit (approximate): %2$s within, %3$s kWh above</string>
+    <string name="prices_limit_earlier">(%1$s kWh used before the period)</string>
+    <string name="prices_note_before">No rates before %1$s — the earliest known ones were used.</string>
+    <string name="prices_note_after">No rates after %1$s — the latest known ones were used.</string>
+    <string name="prices_note_provisional">Energy prices from %1$s are provisional (the tariff is not approved yet, the previous one is used).</string>
+    <string name="prices_note_missing">Price-freeze limit from %1$s: %2$d hours are missing in the data (first known: %3$s). Their consumption did not use up the limit, so the cost may be too low.</string>
+    <string name="prices_note_unpriced">Your own %1$s prices leave out %2$d hours (%3$s drawn), counted as 0 zł, so the cost is too low. Add the missing zones on the Tariffs screen.</string>
+    <string name="tariff_unpriced">No price for hours: %1$s. Energy drawn then counts as 0 zł, so the cost is too low.</string>
+    <string name="prices_growing_limit">The limit grows with every month of the period, so a longer period may cost less.</string>
+    <string name="billing_chart_growing_limit">In the price-freeze years the kWh limit grows with every month of the period. When it is exceeded, the cost may drop on the 1st day of a month.</string>
+    <string name="prices_notice_title">Why have the amounts changed?</string>
+    <string name="prices_notice_text">Costs now use the Enea prices in force at the time, with the price freeze, instead of one constant table. Your own prices work as before. Set the number of phases, annual use and freeze limit in Settings.</string>
+    <string name="prices_notice_dismiss">Got it</string>
+
+    <!-- Household settings -->
+    <string name="household_title">Household</string>
+    <string name="household_info">Data for the built-in Enea tariffs; your own prices are not affected.</string>
+    <string name="household_prices">Prices in the analysis</string>
+    <string name="household_prices_historical">Of the time</string>
+    <string name="household_prices_current">Today\'s</string>
+    <string name="household_prices_historical_hint">Costs and the tariff comparison at the prices in force at the time, with the price freeze. Storage, extra load and forecasts always use today\'s prices.</string>
+    <string name="household_prices_current_hint">All history at today\'s prices, without the past freeze — shows what such consumption would cost now.</string>
+    <string name="household_phases">Number of phases</string>
+    <string name="household_annual_use">Annual consumption (capacity fee)</string>
+    <string name="household_use_below_500">up to 500 kWh</string>
+    <string name="household_use_500">500–1200 kWh</string>
+    <string name="household_use_1200">1200–2800 kWh</string>
+    <string name="household_use_2800">over 2800 kWh</string>
+    <string name="household_billing_months">Billing period (months)</string>
+    <string name="household_limit">Price-freeze limit (2023 and first half of 2024)</string>
+    <string name="household_limit_3000">3000 kWh</string>
+    <string name="household_limit_3600">3600 kWh</string>
+    <string name="household_limit_4000">4000 kWh</string>
+    <string name="household_limit_hint">Values for 2023; the limit was halved in the first half of 2024. 3000 kWh applied to everyone, 3600 kWh to households with a person with a disability, 4000 kWh to farmers and Large Family Card holders.</string>
 
     <!-- Settings -->
     <string name="account">Enea account</string>
@@ -210,7 +270,7 @@
     <string name="nav_selfuse_desc">How much PV production you use on site</string>
     <string name="nav_data_desc">Days, gaps in the data</string>
     <string name="nav_rce_desc">Energy valued at hourly PSE prices</string>
-    <string name="nav_tariffs_desc">Zone prices and fixed fees</string>
+    <string name="nav_tariffs_desc">Built-in prices, also of past years, and your own</string>
     <string name="screen_bills">Monthly bills</string>
     <string name="screen_storage">Energy storage</string>
     <string name="screen_yoy">Year over year</string>
@@ -219,7 +279,7 @@
     <string name="settings_analysis">Analysis</string>
     <string name="recalculate">Recalculate</string>
     <!-- Bills -->
-    <string name="bills_info">Settlement of each month in the selected tariff with the current settlement settings, without simulated storage. Laid out like an invoice — not a copy of it.</string>
+    <string name="bills_info">Settlement of each month in the selected tariff with the current settlement settings, without simulated storage, at the prices chosen in Settings. Laid out like an invoice — not a copy of it.</string>
     <string name="bills_net_metering">In net-metering exported energy is settled over the whole period, not monthly — the bills don\'t include that credit.</string>
     <string name="bills_energy">Energy</string>
     <string name="bills_distribution">Distribution</string>
@@ -228,7 +288,7 @@
     <string name="bills_fixed">Fixed fees</string>
     <string name="bills_total">To pay</string>
     <!-- Storage -->
-    <string name="storage_info">Simulation of storage of different sizes (same tariff and settlement). Other reports run without storage — the meter data already includes an existing one. Savings scaled to a year; the gain over the horizon accounts for degradation, price growth and discounting.</string>
+    <string name="storage_info">Simulation of storage of different sizes (same tariff and settlement). Other reports run without storage — the meter data already includes an existing one. Costs use today\'s prices, so they differ from those in other reports. Savings scaled to a year; the gain over the horizon accounts for degradation, price growth and discounting.</string>
     <string name="storage_price">Storage price [zł/kWh of capacity]</string>
     <string name="storage_price_hint">Price per kWh of capacity (e.g. 2500 zł/kWh) plus a fixed cost independent of the size (hybrid inverter, installation).</string>
     <string name="storage_capacity_col">Capacity</string>
@@ -290,7 +350,7 @@
     <string name="profile_workdays">Workdays</string>
     <string name="profile_weekends">Weekends &amp; holidays</string>
     <string name="profile_unit">Average kWh in a given hour.</string>
-    <string name="profile_tariff_zones">%1$s tariff zones (strip under the chart):</string>
+    <string name="profile_tariff_zones">%1$s tariff zones (today\'s prices, strip under the chart):</string>
     <string name="profile_workdays_short">Workdays</string>
     <string name="profile_weekends_short">Weekend</string>
     <string name="tariff_zone_legend">%1$s: %2$s, %3$s/kWh</string>
@@ -350,7 +410,7 @@
     <string name="billing_paid">Forecast payments made</string>
     <string name="billing_due">To pay</string>
     <string name="billing_overpaid">Overpaid</string>
-    <string name="billing_hint">Estimate using the tariff table prices, without storage, with the selected settlement. The amount grows until the end of the billing period.</string>
+    <string name="billing_hint">Estimate without storage, with the selected settlement. The amount grows until the end of the billing period.</string>
     <string name="billing_chart_open">Chart over time and comparison with the year before</string>
     <string name="screen_billing_chart">Settlement over time</string>
     <string name="billing_chart_credit">Unused credit</string>
@@ -367,9 +427,9 @@
     <string name="billing_chart_year_ago">A year before (%1$s)</string>
     <string name="billing_chart_previous_end">A year before at the end of the cycle (%1$s)</string>
     <string name="billing_chart_no_previous">No data from a year before to compare.</string>
-    <string name="billing_chart_hint">Each day shows the state as if the period were settled that day (fixed fees per day, no storage, with the current prices and settings). The dashed line is the same period a year before — 12 months from the settlement date a year earlier, so you can see how the credit melted in winter.</string>
-    <string name="billing_chart_hint_none">Each day shows the cost as if the period were settled that day (fixed fees per day, no storage, with the current prices). The dashed line is the same period a year before — 12 months from the settlement date a year earlier.</string>
-    <string name="billing_chart_hint_nb">Each point shows the state as if the period were settled that day (fixed fees per day, no storage), with the current prices and settings, computed every 7 days and at the end of the data. A deposit is created from exported energy once the month ends. The dashed line is the same period a year before (12 months from the settlement date a year earlier).</string>
+    <string name="billing_chart_hint">Each day shows the state as if the period were settled that day (fixed fees per day, no storage, at the prices chosen in Settings). The dashed line is the same period a year before — 12 months from the settlement date a year earlier, so you can see how the credit melted in winter.</string>
+    <string name="billing_chart_hint_none">Each day shows the cost as if the period were settled that day (fixed fees per day, no storage, at the prices chosen in Settings). The dashed line is the same period a year before — 12 months from the settlement date a year earlier.</string>
+    <string name="billing_chart_hint_nb">Each point shows the state as if the period were settled that day (fixed fees per day, no storage), at the prices chosen in Settings, computed every 7 days and at the end of the data. A deposit is created from exported energy once the month ends. The dashed line is the same period a year before (12 months from the settlement date a year earlier).</string>
     <string name="billing_date">Last settlement date</string>
     <string name="billing_clear">Remove</string>
     <string name="billing_paid_field">Paid since settlement [zł]</string>
@@ -393,7 +453,7 @@
     <string name="deposit_expiring">Expires</string>
     <string name="deposit_refund_short">Refund</string>
     <string name="deposit_balance">Balance</string>
-    <string name="deposit_forecast_hint">Active energy cost of future months taken from a year earlier (or the average). New deposit from future production is used after the current one and expires later, so it does not change the forecast.</string>
+    <string name="deposit_forecast_hint">Active energy cost of future months from the consumption a year earlier (or the average) at today\'s prices. New deposit from future production is used after the current one and expires later, so it does not change the forecast.</string>
 
     <!-- Base load and peaks -->
     <string name="screen_power">Base load and peaks</string>
@@ -402,7 +462,7 @@
     <string name="baseload_no_data">No night-hour data in this period.</string>
     <string name="baseload_power">Constant load</string>
     <string name="baseload_annual">Per year</string>
-    <string name="baseload_cost">Annual cost (tariff %1$s)</string>
+    <string name="baseload_cost">Annual cost at today\'s prices (tariff %1$s)</string>
     <string name="baseload_share">Share of import</string>
     <string name="baseload_power_short">Load</string>
     <string name="baseload_days">Days</string>
@@ -422,7 +482,7 @@
     <!-- Extra load what-if -->
     <string name="screen_extraload">Heat pump and electric car</string>
     <string name="nav_extraload_desc">How much the bill grows and whether to change tariff</string>
-    <string name="extraload_info">Simulation of extra consumption added to the meter data of the selected period. PV surplus in an hour covers the new consumption first.</string>
+    <string name="extraload_info">Simulation of extra consumption added to the meter data of the selected period. Costs before and after use today\'s prices, so they differ from those in other reports. PV surplus in an hour covers the new consumption first.</string>
     <string name="extraload_heatpump">Heat pump</string>
     <string name="extraload_heatpump_kwh">Annual consumption [kWh]</string>
     <string name="extraload_heatpump_hint">Spread over months like the typical heat demand in Poland (most in winter, hot water in summer), evenly over the day.</string>
@@ -472,7 +532,7 @@
     <string name="demo_exit">Exit demo mode</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="backup">Backup</string>
-    <string name="backup_hint">A ZIP with the downloaded and imported data (Enea removes older data from the site) plus the report settings and the tariff table. No passwords or session. Restoring never replaces data with less data. Android may also keep this data in your Google account backup.</string>
+    <string name="backup_hint">A ZIP with the downloaded and imported data (Enea removes older data from the site) plus the report settings and your own tariff prices. No passwords or session. Restoring never replaces data with less data. Android may also keep this data in your Google account backup.</string>
     <string name="backup_create">Create backup (ZIP)</string>
     <string name="backup_restore">Restore from backup</string>
     <string name="backup_saved">Backup saved (data files: %1$d)</string>

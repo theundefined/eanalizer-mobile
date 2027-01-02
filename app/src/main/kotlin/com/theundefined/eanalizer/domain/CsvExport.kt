@@ -15,7 +15,9 @@ object CsvExport {
             "oddanie_do_sieci",
             "pobor_z_magazynu",
             "oddanie_do_magazynu",
-            "stan_magazynu"
+            "stan_magazynu",
+            "energy_price",
+            "dist_price",
         )
         rows.forEach {
             line(
@@ -25,6 +27,8 @@ object CsvExport {
                 num(it.poborZMagazynu),
                 num(it.oddanieDoMagazynu),
                 num(it.stanMagazynu),
+                price(it.price?.energyPrice),
+                price(it.price?.distPrice),
             )
         }
     }
@@ -91,6 +95,8 @@ object CsvExport {
                             "pobór z magazynu [kWh]",
                             "oddanie do magazynu [kWh]",
                             "stan magazynu [kWh]",
+                            "cena energii [zł/kWh]",
+                            "cena dystrybucji [zł/kWh]",
                         )
                     ) +
                         simulation.asSequence().map {
@@ -101,6 +107,8 @@ object CsvExport {
                                 it.poborZMagazynu,
                                 it.oddanieDoMagazynu,
                                 it.stanMagazynu,
+                                it.price?.energyPrice,
+                                it.price?.distPrice,
                             )
                         },
                 )
@@ -153,6 +161,10 @@ object CsvExport {
     }
 
     internal fun num(v: Double): String = String.format(Locale.ROOT, "%.3f", v).replace('.', ',')
+
+    /** Gross zł/kWh with 6 decimals, empty outside every tariff zone. */
+    private fun price(v: Double?): String =
+        if (v == null) "" else String.format(Locale.ROOT, "%.6f", v).replace('.', ',')
 
     private fun StringBuilder.line(vararg cells: String) {
         append(cells.joinToString(";")).append('\n')

@@ -9,6 +9,7 @@ import com.theundefined.eanalizer.data.local.DataFileInfo
 import com.theundefined.eanalizer.data.local.ReportPrefs
 import com.theundefined.eanalizer.data.local.SettlementMode
 import com.theundefined.eanalizer.data.local.StorageSim
+import com.theundefined.eanalizer.data.local.pricesNoticeNeeded
 import com.theundefined.eanalizer.data.remote.EneaProtocolException
 import com.theundefined.eanalizer.data.remote.SessionExpiredException
 import com.theundefined.eanalizer.data.repository.CustomerSelectionRequiredException
@@ -24,19 +25,24 @@ import com.theundefined.eanalizer.domain.Bills
 import com.theundefined.eanalizer.domain.CsvExport
 import com.theundefined.eanalizer.domain.DepositForecast
 import com.theundefined.eanalizer.domain.DynamicTariff
+import com.theundefined.eanalizer.domain.EneaTariffs
 import com.theundefined.eanalizer.domain.ExtraLoads
 import com.theundefined.eanalizer.domain.HourlyRecord
+import com.theundefined.eanalizer.domain.HouseholdTariffs
 import com.theundefined.eanalizer.domain.Insights
 import com.theundefined.eanalizer.domain.LoadAnalysis
 import com.theundefined.eanalizer.domain.NetBilling
 import com.theundefined.eanalizer.domain.NetBillingResult
 import com.theundefined.eanalizer.domain.NetBillingValuation
 import com.theundefined.eanalizer.domain.Periods
+import com.theundefined.eanalizer.domain.PriceMode
 import com.theundefined.eanalizer.domain.RceAnalysis
 import com.theundefined.eanalizer.domain.SimulationRow
 import com.theundefined.eanalizer.domain.StorageOptions
 import com.theundefined.eanalizer.domain.StorageUsage
+import com.theundefined.eanalizer.domain.TariffSource
 import com.theundefined.eanalizer.domain.TariffTable
+import com.theundefined.eanalizer.domain.TariffZone
 import com.theundefined.eanalizer.domain.XlsxWriter
 import java.io.File
 import java.io.IOException
@@ -65,6 +71,7 @@ private data class AnalysisInput(
     val records: List<HourlyRecord>?,
     val prefs: AnalysisPrefs,
     val tariffs: TariffTable,
+    val today: LocalDate,
     val pricesRetry: Int,
 )
 
@@ -111,6 +118,7 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
                 tariffs = settings.tariffs,
                 customers = settings.customers,
                 customerNumber = settings.customerNumber,
+                pricesNotice = decidePricesNotice(),
                 reportPrefs = settings.reportPrefs,
                 backgroundSync = settings.backgroundSync,
                 localOnly = settings.localOnly,
@@ -156,17 +164,19 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             // Only records/prefs/tariffs matter; other state changes must not restart analysis.
             combine(records, _uiState, pricesRetry) { recs, s, retry ->
-                    AnalysisInput(recs, s.prefs, s.tariffs, retry)
+                    AnalysisInput(recs, s.prefs, s.tariffs, s.today, retry)
                 }
                 .distinctUntilChanged()
-                .collectLatest { (recs, prefs, tariffs, _) ->
+                .collectLatest { (recs, prefs, tariffs, today, _) ->
+                    // Belongs to the previous analysis; its screen starts it again for the new one.
+                    billingTimelineJob?.cancel()
                     if (recs == null) return@collectLatest
                     if (recs.isEmpty()) {
                         _uiState.update { it.copy(analysis = null, analyzing = false) }
                         return@collectLatest
                     }
                     _uiState.update { it.copy(analyzing = true) }
-                    val analysis = analyze(recs, prefs, tariffs)
+                    val analysis = analyze(recs, prefs, tariffs, today)
                     val fetchedAt = repo.pricesFetchedAt()
                     _uiState.update {
                         it.copy(analysis = analysis, analyzing = false, pricesFetchedAt = fetchedAt)
@@ -174,6 +184,25 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
                 }
         }
     }
+
+    /**
+     * Decided once, on the first start of a version with the built-in tariffs and before any data
+     * can be added: only who already had data has seen other amounts.
+     */
+    private fun decidePricesNotice(): Boolean =
+        settings.pricesNotice
+            ?: pricesNoticeNeeded(repo.hasDataFiles(), settings.demoMode, settings.tariffs).also {
+                settings.pricesNotice = it
+            }
+
+    fun dismissPricesNotice() {
+        settings.pricesNotice = false
+        _uiState.update { it.copy(pricesNotice = false) }
+    }
+
+    /** Called when the app comes back to the front: a new day may have other prices. */
+    fun refreshToday(today: LocalDate = LocalDate.now()) =
+        _uiState.update { if (it.today == today) it else it.copy(today = today) }
 
     private suspend fun reloadRecords() {
         val data = repo.loadData()
@@ -211,7 +240,7 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
      */
     private fun netBillingSettler(
         all: List<HourlyRecord>,
-        tariffs: TariffTable,
+        tariffs: TariffSource,
         tariff: String,
         rce: Map<LocalDateTime, Double>,
         rcem: Map<YearMonth, Double>,
@@ -221,17 +250,20 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
         val h = historyOf(all, start)
         val hSim =
             if (h.isEmpty()) emptyList()
-            else Analyzer.runFullAnalysis(h, 0.0, tariffs, tariff).simulation
-        return { sim, fee ->
-            NetBilling.settle(sim, tariffs, tariff, rce, rcem, valuation, fee, hSim)
-        }
+            else Analyzer.runFullAnalysis(h, 0.0, tariffs, tariff, allRecords = all).simulation
+        return { sim, fee -> NetBilling.settle(sim, rce, rcem, valuation, fee, hSim) }
     }
 
     private suspend fun analyze(
         all: List<HourlyRecord>,
         prefs: AnalysisPrefs,
-        tariffs: TariffTable,
+        own: TariffTable,
+        today: LocalDate,
     ): Analysis? {
+        // Past costs at the prices chosen in the settings; outlooks (storage, extra load, deposit
+        // forecast, annual base load) and the split by zones always at today's prices.
+        val tariffs = HouseholdTariffs(own, prefs.household, today)
+        val current = HouseholdTariffs(own, prefs.household.copy(prices = PriceMode.CURRENT), today)
         val dataStart = all.first().timestamp.toLocalDate()
         val dataEnd = all.last().timestamp.toLocalDate()
         val (from, to) =
@@ -290,7 +322,7 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
             val historySim =
                 if (history.isEmpty()) emptyMap()
                 else
-                    Analyzer.compareTariffs(history, 0.0, tariffs).associate {
+                    Analyzer.compareTariffs(history, 0.0, tariffs, allRecords = all).associate {
                         it.tariff to it.simulation
                     }
 
@@ -298,8 +330,6 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
                 if (netBilling)
                     NetBilling.settle(
                         r.simulation,
-                        tariffs,
-                        r.tariff,
                         rce,
                         rcem,
                         prefs.valuation,
@@ -311,7 +341,8 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
             fun settleFrom(start: LocalDate, sim: List<SimulationRow>, fee: Double) =
                 netBillingSettler(all, tariffs, tariff, rce, rcem, prefs.valuation, start)(sim, fee)
 
-            val result = Analyzer.runFullAnalysis(recs, 0.0, tariffs, tariff, ratio)
+            val result =
+                Analyzer.runFullAnalysis(recs, 0.0, tariffs, tariff, ratio, allRecords = all)
             val nb = settle(result)
             val sinceBilling =
                 billingFrom?.let { b ->
@@ -319,42 +350,39 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
                         if (netBilling) settleFrom(b, sim, fee) else null
                     }
                 }
+            // The last 12 months of the data, whatever the period.
+            fun lastYear(source: TariffSource) =
+                Analyzer.runFullAnalysis(
+                    Periods.filter(all, nowFrom, dataEnd),
+                    0.0,
+                    source,
+                    tariff,
+                    allRecords = all,
+                )
+            val outlook = lastYear(current)
             val depositsNow =
                 if (!netBilling) null
-                else
-                    Analyzer.runFullAnalysis(
-                            Periods.filter(all, nowFrom, dataEnd),
-                            0.0,
-                            tariffs,
-                            tariff
-                        )
-                        .let { settleFrom(nowFrom, it.simulation, it.fixedFees) }
+                else lastYear(tariffs).let { settleFrom(nowFrom, it.simulation, it.fixedFees) }
             val comparison =
-                Analyzer.compareTariffs(recs, 0.0, tariffs, ratio)
+                Analyzer.compareTariffs(recs, 0.0, tariffs, ratio, allRecords = all)
                     .map { r ->
                         val s = settle(r)
                         val zones =
                             r.zones.map { z ->
-                                val zp =
-                                    tariffs.zones.firstOrNull {
-                                        it.tariff.equals(r.tariff, ignoreCase = true) &&
-                                            it.zoneName == z.zone
-                                    }
-                                val dist = zp?.distPrice ?: 0.0
                                 if (s != null)
                                     ComparisonZone(
                                         z.zone,
                                         z.poborZSieci,
-                                        z.poborZSieci * (zp?.energyPrice ?: 0.0),
-                                        z.poborZSieci * dist,
+                                        z.poborZSieci * (z.price - z.distPrice),
+                                        z.poborZSieci * z.distPrice,
                                     )
                                 else {
                                     val paid = z.energiaDoOplacenia ?: z.poborZSieci
                                     ComparisonZone(
                                         z.zone,
                                         z.poborZSieci,
-                                        z.kosztPoboru - paid * dist,
-                                        paid * dist,
+                                        z.kosztPoboru - paid * z.distPrice,
+                                        paid * z.distPrice,
                                         z.magazynWStrefie?.let {
                                             (it + (z.kredytZPoprzedniej ?: 0.0) - z.poborZSieci)
                                                 .coerceAtLeast(0.0)
@@ -378,9 +406,11 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
                                         it.poborZSieci - (it.energiaDoOplacenia ?: it.poborZSieci)
                                     }
                                 else null,
+                            priceInfo = r.priceInfo,
                         )
                     }
-                    .sortedBy { it.totalCost }
+                    // A cost without some hours is no candidate for the cheapest one.
+                    .sortedWith(compareBy({ it.priceInfo.incomplete }, { it.totalCost }))
             Analysis(
                 from = from,
                 to = to,
@@ -394,17 +424,30 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
                     Periods.findMissingHours(recs, from, to).filterNot {
                         Periods.isProbableDstSpringGap(it)
                     },
-                daily = Aggregation.daily(recs, tariffs, tariff),
-                dailyAll = Aggregation.daily(all, tariffs, tariff),
-                monthly = Aggregation.monthly(recs, tariffs, tariff),
+                daily = Aggregation.daily(recs, current, tariff),
+                dailyAll = Aggregation.daily(all, current, tariff),
+                monthly = Aggregation.monthly(recs, current, tariff),
                 missingRcem = nb?.missingRcemMonths ?: emptyList(),
                 pricesUnavailable = pricesUnavailable,
                 dayProfile = Insights.dayProfile(recs),
                 heatmap = Insights.heatmap(recs),
-                bills = Bills.monthly(result.simulation, tariffs, tariff, nb),
+                bills = Bills.monthly(result.simulation, result.fees, nb),
                 selfUseUnit = Insights.selfUse(recs, 1.0),
-                years = Insights.byYear(all, tariffs, tariff),
-                inputs = AnalysisInputs(recs, history, prefs, tariffs, tariff, ratio, rce, rcem),
+                years = Insights.byYear(all, current, tariff),
+                inputs =
+                    AnalysisInputs(
+                        all,
+                        recs,
+                        history,
+                        prefs,
+                        tariffs,
+                        current,
+                        today,
+                        tariff,
+                        ratio,
+                        rce,
+                        rcem,
+                    ),
                 sinceBilling = sinceBilling,
                 depositsNow = depositsNow,
                 depositForecast =
@@ -412,19 +455,24 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
                         DepositForecast.forecast(
                             it.deposits,
                             YearMonth.from(dataEnd).plusMonths(1),
-                            DepositForecast.expectedCost(it.months),
+                            DepositForecast.expectedCost(
+                                NetBilling.settle(outlook.simulation, rce, rcem)?.months
+                                    ?: emptyList()
+                            ),
                         )
                     } ?: emptyList(),
-                baseLoad = LoadAnalysis.baseLoad(recs, tariffs, tariff),
+                baseLoad = LoadAnalysis.baseLoad(recs, current, tariff),
                 peaks = LoadAnalysis.peaks(recs),
+                outlookPrices = outlook.priceInfo,
             )
         }
     }
 
     /**
      * Simulation of [inputs] with a storage of [capacity] kWh ([sim] parameters) on [tariff] and
-     * its total cost (same settlement as the analysis). [records]/[history] replace the inputs'
-     * ones (e.g. with an extra load).
+     * its total cost at today's prices, without the past price freeze: this is a what-if about the
+     * future (settled like the analysis). [records]/[history] replace the inputs' ones (e.g. with
+     * an extra load).
      */
     private fun runWithStorage(
         inputs: AnalysisInputs,
@@ -439,11 +487,12 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
             Analyzer.runFullAnalysis(
                 records,
                 capacity,
-                inputs.tariffs,
+                inputs.currentTariffs,
                 tariff,
                 inputs.netMeteringRatio,
                 sim.efficiency,
                 sim.options,
+                inputs.allRecords,
             )
         if (p.mode != SettlementMode.NET_BILLING) return r to r.totalCost
         val historySim =
@@ -452,18 +501,17 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
                 Analyzer.runFullAnalysis(
                         history,
                         capacity,
-                        inputs.tariffs,
+                        inputs.currentTariffs,
                         tariff,
                         null,
                         sim.efficiency,
                         sim.options,
+                        inputs.allRecords,
                     )
                     .simulation
         val cost =
             NetBilling.settle(
                     r.simulation,
-                    inputs.tariffs,
-                    tariff,
                     inputs.rce,
                     inputs.rcem,
                     p.valuation,
@@ -504,21 +552,26 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
                             load = load,
                             addedKwh = inputs.records.sumOf { extra[it.timestamp] ?: 0.0 },
                             rows =
-                                a.comparison
-                                    .map { c ->
-                                        val after =
-                                            runWithStorage(
-                                                    inputs,
-                                                    noStorage,
-                                                    0.0,
-                                                    c.tariff,
-                                                    records,
-                                                    history,
-                                                )
+                                inputs.currentTariffs.tariffNames
+                                    .map { t ->
+                                        fun cost(
+                                            recs: List<HourlyRecord>,
+                                            past: List<HourlyRecord>,
+                                        ) =
+                                            runWithStorage(inputs, noStorage, 0.0, t, recs, past)
                                                 .second
-                                        ExtraLoadRow(c.tariff, c.totalCost, after)
+                                        ExtraLoadRow(
+                                            t,
+                                            cost(inputs.records, inputs.history),
+                                            cost(records, history),
+                                        )
                                     }
-                                    .sortedBy { it.after },
+                                    .sortedWith(
+                                        compareBy(
+                                            { inputs.currentTariffs.isIncomplete(it.tariff) },
+                                            { it.after },
+                                        )
+                                    ),
                         )
                     }
                 _uiState.update { it.copy(extraLoad = state) }
@@ -606,13 +659,18 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
                             tariffs =
                                 a.inputs.tariffs.tariffNames
                                     .map { t ->
+                                        val (r, cost) = runWithStorage(a.inputs, sim, capacity, t)
                                         TariffStorageRow(
                                             t,
                                             runWithStorage(a.inputs, sim, 0.0, t).second,
-                                            runWithStorage(a.inputs, sim, capacity, t).second,
+                                            cost,
+                                            r.priceInfo,
                                         )
                                     }
-                                    .sortedBy { it.withStorage },
+                                    // As in the comparison of tariffs.
+                                    .sortedWith(
+                                        compareBy({ it.priceInfo.incomplete }, { it.withStorage })
+                                    ),
                         )
                     }
                 _uiState.update {
@@ -655,13 +713,12 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
                                         history,
                                         0.0,
                                         inputs.tariffs,
-                                        inputs.tariff
+                                        inputs.tariff,
+                                        allRecords = inputs.allRecords,
                                     )
                                     .simulation
                         DynamicTariff.cost(
                             a.result.simulation,
-                            inputs.tariffs,
-                            inputs.tariff,
                             prices,
                             margin,
                             a.result.fixedFees,
@@ -723,25 +780,20 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
                 val result =
                     withContext(Dispatchers.Default) {
                         val job = coroutineContext[Job]
+                        // Stop early when a newer analysis cancels the job.
+                        val checkActive = { job?.ensureActive() ?: Unit }
                         fun settler(from: LocalDate) =
                             if (!netBilling) null
                             else
                                 netBillingSettler(
-                                        all,
-                                        inputs.tariffs,
-                                        inputs.tariff,
-                                        rce,
-                                        rcem,
-                                        inputs.prefs.valuation,
-                                        from,
-                                    )
-                                    .let { settle ->
-                                        { sim: List<SimulationRow>, fee: Double ->
-                                            // Stop early when a newer analysis cancels the job.
-                                            job?.ensureActive()
-                                            settle(sim, fee)
-                                        }
-                                    }
+                                    all,
+                                    inputs.tariffs,
+                                    inputs.tariff,
+                                    rce,
+                                    rcem,
+                                    inputs.prefs.valuation,
+                                    from,
+                                )
                         val past =
                             cycles.map { (from, to) ->
                                 Billing.timelineOf(
@@ -752,17 +804,16 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
                                     inputs.tariff,
                                     inputs.netMeteringRatio,
                                     settler(from),
+                                    checkActive,
                                 )
                             }
                         BillingTimeline(
                             Billing.timeline(
-                                b.result.simulation,
-                                b.from,
-                                b.to,
+                                b,
                                 inputs.tariffs,
-                                inputs.tariff,
                                 inputs.netMeteringRatio,
                                 settler(b.from),
+                                onDay = checkActive,
                             ),
                             past.firstOrNull() ?: emptyList(),
                             past.drop(1).filter { it.isNotEmpty() },
@@ -1004,13 +1055,27 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
         _uiState.update { it.copy(prefs = p) }
     }
 
+    /** Saves a row of own prices, see [TariffTable.withRow]; [index] -1 = a new one. */
+    fun saveTariffRow(index: Int, zone: TariffZone) {
+        val s = _uiState.value
+        val builtIn = EneaTariffs(s.prefs.household.copy(prices = PriceMode.HISTORICAL), s.today)
+        val prosumer = s.analysis?.result?.prosumer ?: false
+        saveTariffs(
+            s.tariffs.withRow(index, zone) { name ->
+                if (builtIn.tariffNames.none { it.equals(name, ignoreCase = true) }) null
+                else builtIn.asTable(name, s.today, prosumer)
+            }
+        )
+    }
+
     fun saveTariffs(table: TariffTable) {
         settings.tariffs = table
         val t = settings.tariffs
         _uiState.update { it.copy(tariffs = t) }
     }
 
-    fun resetTariffs() = saveTariffs(TariffTable.default())
+    /** Drops all own prices: the built-in tariffs apply again. */
+    fun resetTariffs() = saveTariffs(TariffTable.EMPTY)
 
     /** With [keepPassword] the stored password stays (the field was left empty). */
     fun saveCredentials(email: String, password: String, keepPassword: Boolean) {

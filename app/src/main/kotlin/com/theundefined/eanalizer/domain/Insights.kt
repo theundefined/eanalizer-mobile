@@ -117,16 +117,16 @@ object Insights {
     }
 
     /**
-     * Monthly sums grouped by year, newest year first. With [table] and [tariff] every month is
+     * Monthly sums grouped by year, newest year first. With [tariffs] and [tariff] every month is
      * also split by the tariff's zones (see [Aggregation.monthly]).
      */
     fun byYear(
         records: List<HourlyRecord>,
-        table: TariffTable? = null,
+        tariffs: TariffSource? = null,
         tariff: String? = null,
     ): List<YearMonths> {
         val monthly =
-            Aggregation.monthly(records, table, tariff).associateBy { YearMonth.parse(it.key) }
+            Aggregation.monthly(records, tariffs, tariff).associateBy { YearMonth.parse(it.key) }
         val forecast = forecast(records, monthly)
         return monthly.keys
             .map { it.year }

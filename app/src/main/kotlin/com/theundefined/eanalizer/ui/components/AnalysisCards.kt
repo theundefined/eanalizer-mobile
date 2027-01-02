@@ -4,6 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -88,11 +90,9 @@ fun ParamsCard(state: UiState, onChange: ((AnalysisPrefs) -> AnalysisPrefs) -> U
         }
         MutedText(stringResource(R.string.tariff))
         val selectedTariff =
-            state.tariffs.tariffNames.firstOrNull { it.equals(prefs.tariff, ignoreCase = true) }
-                ?: state.tariffs.tariffNames.firstOrNull()
-        ChipRow(state.tariffs.tariffNames, selectedTariff, { it }) { t ->
-            onChange { it.copy(tariff = t) }
-        }
+            state.tariffNames.firstOrNull { it.equals(prefs.tariff, ignoreCase = true) }
+                ?: state.tariffNames.firstOrNull()
+        ChipRow(state.tariffNames, selectedTariff, { it }) { t -> onChange { it.copy(tariff = t) } }
         MutedText(stringResource(R.string.settlement))
         Segmented(
             SettlementMode.entries,
@@ -185,7 +185,7 @@ fun SummaryCard(state: UiState, onRetryPrices: () -> Unit, onOpenStorage: () -> 
                 stringResource(R.string.zone_cost),
             ),
             header = true,
-            weights = listOf(1.4f, 0.8f, 1f, 1f, 1f),
+            weights = listOf(1.4f, 0.76f, 1.08f, 0.95f, 1.04f),
         )
         r.zones.forEach { z ->
             TableRow(
@@ -196,7 +196,7 @@ fun SummaryCard(state: UiState, onRetryPrices: () -> Unit, onOpenStorage: () -> 
                     kwh(z.oddanieDoSieci),
                     zl(z.kosztPoboru),
                 ),
-                weights = listOf(1.4f, 0.8f, 1f, 1f, 1f),
+                weights = listOf(1.4f, 0.76f, 1.08f, 0.95f, 1.04f),
             )
         }
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
@@ -213,6 +213,8 @@ fun SummaryCard(state: UiState, onRetryPrices: () -> Unit, onOpenStorage: () -> 
         if (a.missingHours.isNotEmpty()) {
             ValueRow(stringResource(R.string.missing_hours), a.missingHours.size.toString())
         }
+        HorizontalDivider(Modifier.padding(vertical = 4.dp))
+        PriceInfoRows(r.priceInfo, a.inputs.today)
     }
 }
 
@@ -322,17 +324,17 @@ private fun DateRangeDialog(
     }
 }
 
+/** Chips to choose one of [items]: scrolled horizontally or, with [wrap], in several lines. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun <T> ChipRow(
+internal fun <T> ChipRow(
     items: List<T>,
     selected: T?,
     label: @Composable (T) -> String,
+    wrap: Boolean = false,
     onSelect: (T) -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
+    val chips: @Composable () -> Unit = {
         items.forEach { item ->
             FilterChip(
                 selected = item == selected,
@@ -341,10 +343,19 @@ private fun <T> ChipRow(
             )
         }
     }
+    val spacing = Arrangement.spacedBy(6.dp)
+    if (wrap) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = spacing) { chips() }
+    else
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = spacing,
+        ) {
+            chips()
+        }
 }
 
 @Composable
-private fun <T> Segmented(
+internal fun <T> Segmented(
     items: List<T>,
     selected: T,
     label: @Composable (T) -> String,

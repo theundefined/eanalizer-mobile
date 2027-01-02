@@ -186,6 +186,13 @@ fun SettingsScreen(
                 PvProductionField(state, viewModel)
             }
         }
+        item {
+            SectionCard(title = stringResource(R.string.household_title)) {
+                HouseholdSettings(state.prefs.household) { change ->
+                    viewModel.updatePrefs { it.copy(household = change(it.household)) }
+                }
+            }
+        }
         if (!state.localOnly)
             item {
                 SectionCard(title = stringResource(R.string.background_sync)) {

@@ -16,11 +16,11 @@ class BillingTest {
     @Test
     fun fixedFeesProratedByDays() {
         // 16 of 31 days of May + all of June + 10 of 31 days of July.
-        val fees = Billing.fixedFees(31.0, LocalDate.of(2024, 5, 16), LocalDate.of(2024, 7, 10))
+        val fees = FixedFees(31.0).prorated(LocalDate.of(2024, 5, 16), LocalDate.of(2024, 7, 10))
         assertEquals(16.0 + 31.0 + 10.0, fees, eps)
         assertEquals(
             0.0,
-            Billing.fixedFees(31.0, LocalDate.of(2024, 5, 2), LocalDate.of(2024, 5, 1)),
+            FixedFees(31.0).prorated(LocalDate.of(2024, 5, 2), LocalDate.of(2024, 5, 1)),
             eps
         )
     }
@@ -71,8 +71,6 @@ class BillingTest {
             Billing.toDate(records, from, LocalDate.of(2024, 6, 16), g11, "G11") { sim, fee ->
                 NetBilling.settle(
                     sim,
-                    g11,
-                    "G11",
                     emptyMap(),
                     mapOf(YearMonth.of(2024, 6) to 0.3),
                     fixedFee = fee
@@ -101,14 +99,12 @@ class DepositForecastTest {
             )
         val sim =
             listOf(
-                SimulationRow(at(2024, 5, 10, 12), 0.0, 10.0, 0.0, 0.0, 0.0),
-                SimulationRow(at(2024, 6, 10, 20), 4.0, 0.0, 0.0, 0.0, 0.0),
+                TestData.row(at(2024, 5, 10, 12), 0.0, 10.0, g11, "G11"),
+                TestData.row(at(2024, 6, 10, 20), 4.0, 0.0, g11, "G11"),
             )
         val nb =
             NetBilling.settle(
                 sim,
-                g11,
-                "G11",
                 emptyMap(),
                 mapOf(YearMonth.of(2024, 5) to 0.5, YearMonth.of(2024, 6) to 0.5),
             )!!

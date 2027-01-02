@@ -109,19 +109,17 @@ object NetBilling {
      * then (and not used/expired yet) are available in the period, but they are not part of the
      * returned totals or months.
      *
-     * [energyPrice] overrides the tariff's energy price per hour (gross zł/kWh, e.g. a dynamic
-     * tariff); distribution always comes from [tariff].
+     * Prices come from the rows; [energyPrice] overrides the energy price (gross zł/kWh, e.g. of a
+     * dynamic tariff).
      */
     fun settle(
         simulation: List<SimulationRow>,
-        table: TariffTable,
-        tariff: String,
         rcePrices: Map<LocalDateTime, Double>,
         rcemPrices: Map<YearMonth, Double>,
         valuation: NetBillingValuation = NetBillingValuation.RCEM,
         fixedFee: Double = 0.0,
         history: List<SimulationRow> = emptyList(),
-        energyPrice: ((LocalDateTime) -> Double)? = null,
+        energyPrice: (SimulationRow) -> Double = { it.energyPrice },
     ): NetBillingResult? {
         if (simulation.isEmpty()) return null
         val reportStart = YearMonth.from(simulation.first().timestamp)
@@ -134,12 +132,10 @@ object NetBilling {
         for (row in past + simulation) {
             val month = YearMonth.from(row.timestamp)
             val m = monthly.getOrPut(month) { MonthAcc() }
-            val zp = table.resolve(row.timestamp, tariff)
             m.pobor += row.poborZSieci
             m.oddanie += row.oddanieDoSieci
-            val energy = energyPrice?.invoke(row.timestamp) ?: zp?.energyPrice ?: 0.0
-            m.kosztEnergii += row.poborZSieci * energy
-            m.kosztDystrybucji += row.poborZSieci * (zp?.distPrice ?: 0.0)
+            m.kosztEnergii += row.poborZSieci * energyPrice(row)
+            m.kosztDystrybucji += row.poborZSieci * row.distPrice
             if (
                 valuation == NetBillingValuation.RCE &&
                     row.timestamp >= hourlyStart &&

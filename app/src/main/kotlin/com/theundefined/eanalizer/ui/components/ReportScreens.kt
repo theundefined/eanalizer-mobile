@@ -51,6 +51,10 @@ fun CompareScreen(state: UiState, viewModel: EanalizerViewModel, onBack: () -> U
                     a.recordCount
                 )
             )
+            // The built-in tariffs share the periods and the limit, own prices have none.
+            a.comparison
+                .firstOrNull { !a.inputs.tariffs.isOwn(it.tariff) }
+                ?.let { PriceInfoRows(it.priceInfo, a.inputs.today) }
         }
         val cheapest = a.comparison.firstOrNull()?.totalCost ?: 0.0
         a.comparison.forEachIndexed { i, row ->
@@ -68,13 +72,17 @@ fun CompareScreen(state: UiState, viewModel: EanalizerViewModel, onBack: () -> U
                             fontWeight = FontWeight.Bold,
                         )
                     }
-                    if (i == 0)
+                    if (i == 0 && !row.priceInfo.incomplete)
                         AssistChip(
                             onClick = {},
                             label = { Text(stringResource(R.string.cheapest)) }
                         )
-                    else
+                    else if (!row.priceInfo.incomplete)
                         MutedText(stringResource(R.string.difference, zl(row.totalCost - cheapest)))
+                    if (a.inputs.tariffs.isOwn(row.tariff)) {
+                        MutedText(stringResource(R.string.prices_own))
+                        PriceNotes(row.priceInfo)
+                    }
                     ValueRow(stringResource(R.string.cmp_drawn), kwh(row.totalKwh))
                     val nb = row.netBilling
                     if (nb != null) {

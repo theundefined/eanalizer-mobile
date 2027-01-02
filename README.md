@@ -8,7 +8,11 @@ na podstawie godzinowych danych licznikowych z portalu Enea eBOK. To mobilny por
 
 - Logowanie do Enea eBOK na stronie Enei w okienku aplikacji (reCAPTCHA, kod SMS/e-mail; zapisane dane
   logowania tylko wypełniają formularz) i automatyczne pobieranie godzinowych danych CSV.
-- Koszty energii w taryfach G11, G12, G12w i innych (edytowalna tabela cen i opłat, strefy wg ENEA Operator).
+- Koszty energii w taryfach G11, G12 i G12w po cenach Enei obowiązujących w danym czasie: wbudowane stawki od 2021 r.,
+  mrożenie cen z limitem kWh (2023 i I połowa 2024), cena maksymalna (do końca 2025), zmiany VAT, opłaty mocowej
+  i abonamentu. Do wyboru także ceny dzisiejsze dla całej historii. Liczbę faz, roczne zużycie, okres rozliczeniowy
+  i limit mrożenia ustawia się w Ustawieniach.
+- Własne stałe ceny dowolnej taryfy zamiast wbudowanych.
 - Symulacja magazynu energii (pojemność, sprawność, moc, DoD, ładowanie z sieci) na osobnym ekranie oraz net-meteringu (współczynnik 0,7 / 0,8).
 - Rozliczenie net-billing: depozyt prosumencki wyceniany po RCEm lub godzinowych RCE, współczynnik 1,23,
   ważność 12 miesięcy, zwrot nadpłaty.

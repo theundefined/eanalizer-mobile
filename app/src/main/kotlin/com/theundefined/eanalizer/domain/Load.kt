@@ -62,7 +62,7 @@ object LoadAnalysis {
      * days. With a home battery covering the night the meter sees ~0, so the result is too low.
      * Null without night data.
      */
-    fun baseLoad(records: List<HourlyRecord>, table: TariffTable, tariff: String): BaseLoad? {
+    fun baseLoad(records: List<HourlyRecord>, tariffs: TariffSource, tariff: String): BaseLoad? {
         val daily =
             records
                 .filter { it.timestamp.hour in NIGHT_HOURS }
@@ -74,7 +74,7 @@ object LoadAnalysis {
                 .groupBy { YearMonth.from(it.key) }
                 .toSortedMap()
                 .map { (m, days) -> BaseLoadMonth(m, median(days.map { it.value }), days.size) }
-        val prices = records.mapNotNull { table.resolve(it.timestamp, tariff)?.price }
+        val prices = records.mapNotNull { tariffs.resolve(it.timestamp, tariff)?.price }
         return BaseLoad(
             kw = median(daily.values.toList()),
             months = months,

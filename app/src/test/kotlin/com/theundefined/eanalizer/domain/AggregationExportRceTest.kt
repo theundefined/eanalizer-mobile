@@ -53,10 +53,21 @@ class AggregationExportRceTest {
 
     @Test
     fun exportSimulation() {
-        val rows = listOf(SimulationRow(at(2024, 5, 1, 4), 1.0, 0.0, 0.12345, 2.5, 1234.5678))
+        fun row(hour: Int, price: ZonePrice?) =
+            SimulationRow(
+                at(2024, 5, 1, hour),
+                1.0,
+                0.0,
+                0.12345,
+                2.5,
+                1234.5678,
+                price = price,
+            )
+        val rows = listOf(row(4, ZonePrice("nocna", 0.61254, 0.3554721)), row(5, null))
         assertEquals(
-            "timestamp;pobor_z_sieci;oddanie_do_sieci;pobor_z_magazynu;oddanie_do_magazynu;stan_magazynu\n" +
-                "2024-05-01 04:00:00;1,000;0,000;0,123;2,500;1234,568\n",
+            "timestamp;pobor_z_sieci;oddanie_do_sieci;pobor_z_magazynu;oddanie_do_magazynu;stan_magazynu;energy_price;dist_price\n" +
+                "2024-05-01 04:00:00;1,000;0,000;0,123;2,500;1234,568;0,612540;0,355472\n" +
+                "2024-05-01 05:00:00;1,000;0,000;0,123;2,500;1234,568;;\n",
             CsvExport.simulation(rows),
         )
     }

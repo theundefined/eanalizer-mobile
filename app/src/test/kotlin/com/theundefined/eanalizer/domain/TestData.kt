@@ -38,5 +38,17 @@ object TestData {
         o: Double = 0.0
     ) = HourlyRecord(ts, pp, op, p, o)
 
+    /** Simulated hour without storage, at the price of [tariff] in [table]. */
+    fun row(
+        ts: LocalDateTime,
+        pobor: Double,
+        oddanie: Double,
+        table: TariffTable,
+        tariff: String,
+    ) = SimulationRow(ts, pobor, oddanie, 0.0, 0.0, 0.0, price = table.resolve(ts, tariff))
+
     fun at(y: Int, m: Int, d: Int, h: Int = 0): LocalDateTime = LocalDateTime.of(y, m, d, h, 0)
 }
+
+/** The constant prices the app came with before the built-in tariffs. */
+fun TariffTable.Companion.default(): TariffTable = parseCsv(DEFAULT_CSV)

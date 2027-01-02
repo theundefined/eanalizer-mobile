@@ -150,15 +150,9 @@ data class StorageUsage(
 data class BillLine(
     val zone: String,
     val kwh: Double,
-    val energyPrice: Double,
-    val distPrice: Double,
-) {
-    val energyCost: Double
-        get() = kwh * energyPrice
-
-    val distCost: Double
-        get() = kwh * distPrice
-}
+    val energyCost: Double,
+    val distCost: Double,
+)
 
 /** Monthly bill resembling an invoice (not a reproduction of it). */
 data class MonthlyBill(
@@ -182,35 +176,35 @@ data class MonthlyBill(
 
 object Bills {
     /**
-     * Monthly bills of [simulation] (grid import after storage) in [tariff]; with [netBilling] the
-     * deposit coverage/refund of each month is included.
+     * Monthly bills of [simulation] (priced grid import after storage) with [fees]; with
+     * [netBilling] the deposit coverage/refund of each month is included.
      */
     fun monthly(
         simulation: List<SimulationRow>,
-        table: TariffTable,
-        tariff: String,
+        fees: FixedFees,
         netBilling: NetBillingResult? = null,
     ): List<MonthlyBill> {
         val nb = netBilling?.months?.associateBy { it.month }
-        val fee = table.fixedFee(tariff)
         return simulation
             .groupBy { YearMonth.from(it.timestamp) }
             .toSortedMap()
             .map { (month, rows) ->
                 val lines = LinkedHashMap<String, BillLine>()
                 for (r in rows) {
-                    val zp = table.resolve(r.timestamp, tariff) ?: continue
-                    val l = lines[zp.zone]
-                    lines[zp.zone] =
-                        if (l == null)
-                            BillLine(zp.zone, r.poborZSieci, zp.energyPrice, zp.distPrice)
-                        else l.copy(kwh = l.kwh + r.poborZSieci)
+                    val p = r.price ?: continue
+                    val l = lines[p.zone] ?: BillLine(p.zone, 0.0, 0.0, 0.0)
+                    lines[p.zone] =
+                        l.copy(
+                            kwh = l.kwh + r.poborZSieci,
+                            energyCost = l.energyCost + r.poborZSieci * p.energyPrice,
+                            distCost = l.distCost + r.poborZSieci * p.distPrice,
+                        )
                 }
                 val m = nb?.get(month)
                 MonthlyBill(
                     month,
                     lines.values.toList(),
-                    fee,
+                    fees.month(month),
                     m?.pokryteDepozytem ?: nb?.let { 0.0 },
                     m?.zwrotNadplaty ?: nb?.let { 0.0 },
                 )
@@ -233,10 +227,10 @@ data class DynamicTariffResult(
 }
 
 /**
- * Estimate of a dynamic tariff: energy at hourly RCE + seller margin, plus VAT; distribution and
- * fixed fees from the distribution tariff. Real offers use the TGE day-ahead price and their own
- * margin/excise, so this is an approximation. Negative prices are floored at 0 (no payment for
- * consuming). Hours without RCE fall back to the tariff's energy price.
+ * Estimate of a dynamic tariff: energy at hourly RCE + seller margin, plus VAT; distribution (from
+ * the priced rows) and fixed fees of the distribution tariff. Real offers use the TGE day-ahead
+ * price and their own margin/excise, so this is an approximation. Negative prices are floored at 0
+ * (no payment for consuming). Hours without RCE fall back to the tariff's energy price.
  */
 object DynamicTariff {
     const val VAT = 1.23
@@ -246,8 +240,6 @@ object DynamicTariff {
 
     fun cost(
         simulation: List<SimulationRow>,
-        table: TariffTable,
-        distTariff: String,
         rce: Map<LocalDateTime, Double>,
         marginNet: Double,
         fixedFees: Double,
@@ -256,24 +248,21 @@ object DynamicTariff {
         rcem: Map<YearMonth, Double> = emptyMap(),
     ): DynamicTariffResult {
         var missing = 0
-        fun energy(ts: LocalDateTime): Double {
-            val p = rce[ts]?.takeIf { !it.isNaN() }
-            if (p != null) return price(p, marginNet)
-            return table.resolve(ts, distTariff)?.energyPrice ?: 0.0
+        fun energy(row: SimulationRow): Double {
+            val p = rce[row.timestamp]?.takeIf { !it.isNaN() }
+            return if (p != null) price(p, marginNet) else row.energyPrice
         }
         var energyCost = 0.0
         var distCost = 0.0
         for (r in simulation) {
             if (r.poborZSieci > 0 && rce[r.timestamp] == null) missing++
-            energyCost += r.poborZSieci * energy(r.timestamp)
-            distCost += r.poborZSieci * (table.resolve(r.timestamp, distTariff)?.distPrice ?: 0.0)
+            energyCost += r.poborZSieci * energy(r)
+            distCost += r.poborZSieci * r.distPrice
         }
         val nb =
             if (netBilling)
                 NetBilling.settle(
                     simulation,
-                    table,
-                    distTariff,
                     rce,
                     rcem,
                     NetBillingValuation.RCE,

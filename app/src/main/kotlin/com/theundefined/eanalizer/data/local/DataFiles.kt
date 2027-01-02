@@ -46,6 +46,9 @@ class DataFiles(context: Context) {
             ?.mapNotNull { f -> f.nameWithoutExtension.toIntOrNull()?.let { YearFile(it, f) } }
             ?.sortedBy { it.year } ?: emptyList()
 
+    /** Any downloaded or imported file is stored. */
+    fun exist(): Boolean = list().isNotEmpty() || importedFiles().isNotEmpty()
+
     private fun importedFiles(): List<File> =
         importDir.listFiles { f -> f.isFile && !f.name.endsWith(".tmp") }?.sortedBy { it.name }
             ?: emptyList()

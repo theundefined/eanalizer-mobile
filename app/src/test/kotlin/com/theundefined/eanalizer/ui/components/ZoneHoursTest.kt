@@ -1,6 +1,7 @@
 package com.theundefined.eanalizer.ui.components
 
 import com.theundefined.eanalizer.domain.TariffTable
+import com.theundefined.eanalizer.domain.default
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

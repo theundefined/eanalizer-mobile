@@ -11,25 +11,39 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.theundefined.eanalizer.data.local.SettingsStore
+import com.theundefined.eanalizer.domain.FreezeLimit
+import com.theundefined.eanalizer.domain.Household
+import com.theundefined.eanalizer.ui.EanalizerViewModel
+import com.theundefined.eanalizer.ui.num
 import com.theundefined.eanalizer.ui.zl
 import java.io.File
+import java.time.LocalDate
 import java.util.Locale
 import org.json.JSONObject
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TestName
@@ -123,20 +137,30 @@ class LocalFilesAppTest {
         offline = on
     }
 
-    private fun prepare(prefs: String? = null) {
+    private fun prepare(
+        prefs: String? = null,
+        files: List<String> = listOf("enea/2024.csv", "enea/2025.csv"),
+        tariffs: String? = null,
+        updated: Boolean = false,
+    ) {
         val data = File(app.filesDir, "enea").apply { deleteRecursively() }
         File(app.filesDir, "prices").deleteRecursively()
         val imported = File(data, "imported").apply { mkdirs() }
-        for (name in listOf("2024.csv", "2025.csv")) {
-            instrumentation.context.assets.open("enea/$name").use { input ->
-                File(imported, name).outputStream().use { input.copyTo(it) }
+        for (name in files) {
+            instrumentation.context.assets.open(name).use { input ->
+                File(imported, name.substringAfter('/')).outputStream().use { input.copyTo(it) }
             }
         }
         app.getSharedPreferences("settings", Context.MODE_PRIVATE)
             .edit()
             .clear()
             .putBoolean("local_only", true)
-            .apply { if (prefs != null) putString("analysis_prefs", prefs) }
+            .apply {
+                if (prefs != null) putString("analysis_prefs", prefs)
+                if (tariffs != null) putString("tariffs_csv", tariffs)
+                // Not set after an update from a version without the built-in tariffs.
+                if (!updated) putBoolean("prices_notice", false)
+            }
             .commit()
         // Polish UI (the app's main language) whatever the emulator's language; amounts are
         // formatted with the default locale.
@@ -206,6 +230,202 @@ class LocalFilesAppTest {
         open(R.string.screen_compare)
         for (tariff in listOf("G11", "G12", "G12w")) waitFor(zl(cost2025(tariff)))
         screenshot("compare")
+    }
+
+    @Test
+    fun priceFreezeLimitIsExplained() {
+        prepare(
+            """{"period":"ALL"}""",
+            files = listOf("enea-freeze/2023.csv", "enea-freeze/2024.csv"),
+        )
+        val tariffs = golden.getJSONObject("freeze").getJSONObject("tariffs")
+        fun total(tariff: String) =
+            tariffs.getJSONObject(tariff).getJSONObject("plain").getDouble("totalCost")
+        waitFor(zl(total("G11")))
+        waitFor(str(R.string.prices_frozen))
+        screenshot("main-summary")
+        open(R.string.screen_compare)
+        for (tariff in listOf("G11", "G12", "G12w")) waitFor(zl(total(tariff)))
+        screenshot("compare")
+    }
+
+    @Test
+    fun consumptionBeforeThePeriodUsesTheFreezeLimit() {
+        prepare(
+            """{"period":"CUSTOM","customFrom":"2023-06-15","customTo":"2024-03-10"}""",
+            files = listOf("enea-freeze/2023.csv", "enea-freeze/2024.csv"),
+        )
+        val tariffs = golden.getJSONObject("freeze").getJSONObject("tariffs")
+        fun later(tariff: String) = tariffs.getJSONObject(tariff).getJSONObject("later")
+        waitFor(zl(later("G11").getDouble("totalCost")))
+        val earlier = later("G11").getJSONArray("periods").getJSONObject(0).getDouble("earlier")
+        waitFor(str(R.string.prices_limit_earlier, num(earlier, 0)))
+        // The notes end the summary card: scroll to what follows it.
+        scrollTo(str(R.string.screen_compare))
+        screenshot("main-summary")
+        open(R.string.screen_compare)
+        for (tariff in listOf("G11", "G12", "G12w")) {
+            waitFor(zl(later(tariff).getDouble("totalCost")))
+        }
+        screenshot("compare")
+    }
+
+    @Test
+    fun tariffsAndHouseholdSettings() {
+        prepare()
+        waitFor(zl(cost2025("G11")))
+        compose.onAllNodesWithContentDescription(str(R.string.settings)).onFirst().performClick()
+        waitFor(str(R.string.household_limit))
+        screenshot("household")
+        open(R.string.screen_tariffs)
+        waitFor(str(R.string.tariffs_builtin_today))
+        screenshot("tariffs")
+        // Browse back to the price freeze.
+        val frozen = str(R.string.tariff_within_limit, "1500", "")
+        repeat(30) {
+            if (nodes(frozen).fetchSemanticsNodes().isNotEmpty() || scrollTo(frozen)) return@repeat
+            scrollTo(str(R.string.tariffs_builtin_range, "", "").substringBefore(" –").trim())
+            compose
+                .onAllNodesWithContentDescription(str(R.string.tariffs_earlier))
+                .onFirst()
+                .performClick()
+            compose.waitForIdle()
+        }
+        waitFor(frozen)
+        screenshot("tariffs-freeze")
+        // Own prices of one tariff and back to the built-in ones.
+        waitFor(str(R.string.tariff_set_own))
+        nodes(str(R.string.tariff_set_own)).onFirst().performClick()
+        waitFor(str(R.string.tariff_own_title, "G11"))
+        screenshot("tariffs-own")
+        waitFor(str(R.string.tariff_use_builtin))
+        nodes(str(R.string.tariff_use_builtin)).onFirst().performClick()
+        compose.waitForIdle()
+        nodes(str(R.string.tariff_use_builtin)).assertCountEquals(0)
+    }
+
+    @Test
+    fun updateExplainsTheChangedAmountsOnce() {
+        prepare(updated = true)
+        waitFor(str(R.string.prices_notice_title))
+        screenshot("notice")
+        nodes(str(R.string.prices_notice_dismiss)).onFirst().performClick()
+        compose.waitForIdle()
+        nodes(str(R.string.prices_notice_title)).assertCountEquals(0)
+        scenario?.close()
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        waitFor(zl(cost2025("G11")))
+        scrollTo(str(R.string.data_range, "2024-10-01", "2025-12-31"))
+        nodes(str(R.string.prices_notice_title)).assertCountEquals(0)
+    }
+
+    @Test
+    fun todaysPricesFollowTheDate() {
+        prepare()
+        waitFor(zl(cost2025("G11")))
+        scenario!!.onActivity {
+            ViewModelProvider(it)[EanalizerViewModel::class.java].refreshToday(
+                LocalDate.of(2026, 11, 15)
+            )
+        }
+        open(R.string.screen_storage)
+        waitFor(str(R.string.prices_current, "2026-11-15"))
+    }
+
+    @Test
+    fun ownTariffWithMissingHoursIsNotTheCheapest() {
+        prepare(
+            tariffs =
+                "tariff,zone_name,day_type,start_hour,end_hour,energy_price,dist_price,dist_fee\n" +
+                    "G12,nocna,all,22,6,0.41,0.17,46\n"
+        )
+        waitFor(zl(cost2025("G11")))
+        open(R.string.screen_compare)
+        val note = str(R.string.prices_note_unpriced, "G12", 0, "").substringBefore(" 0 ")
+        waitFor(note)
+        screenshot("compare-note")
+        // G12w heads the list as the cheapest one, although G12 without some hours costs less.
+        list().performScrollToIndex(0)
+        compose
+            .onAllNodes(hasText("G11") or hasText("G12") or hasText("G12w"))
+            .onFirst()
+            .assertTextEquals("G12w")
+        waitFor(str(R.string.cheapest))
+        screenshot("compare")
+        compose.onAllNodesWithContentDescription(str(R.string.back)).onFirst().performClick()
+        compose.waitForIdle()
+        // The same order in the comparison with a storage.
+        open(R.string.screen_storage)
+        waitFor(str(R.string.storage_tariffs))
+        compose.onAllNodes(hasText("G12") or hasText("G12w")).onFirst().assertTextEquals("G12w")
+        waitFor(note)
+        scrollTo(str(R.string.storage_tariffs_hint))
+        screenshot("storage")
+        compose.onAllNodesWithContentDescription(str(R.string.back)).onFirst().performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithContentDescription(str(R.string.settings)).onFirst().performClick()
+        waitFor(str(R.string.screen_tariffs))
+        open(R.string.screen_tariffs)
+        val hours = str(R.string.day_weekday) + " 6–22; " + str(R.string.day_weekend) + " 6–22"
+        waitFor(str(R.string.tariff_unpriced, hours))
+        screenshot("tariffs")
+    }
+
+    @Test
+    fun firstOwnRowKeepsTheRestOfTheTariff() {
+        prepare()
+        waitFor(zl(cost2025("G11")))
+        compose.onAllNodesWithContentDescription(str(R.string.settings)).onFirst().performClick()
+        waitFor(str(R.string.screen_tariffs))
+        open(R.string.screen_tariffs)
+        compose.onAllNodesWithContentDescription(str(R.string.add)).onFirst().performClick()
+        fun type(label: Int, text: String) =
+            compose
+                .onNode(hasSetTextAction() and hasText(str(label)))
+                .performScrollTo()
+                .performTextReplacement(text)
+        type(R.string.tariff_name, "G12")
+        type(R.string.zone_name, "nocna")
+        type(R.string.hour_from, "22")
+        type(R.string.hour_to, "6")
+        type(R.string.energy_price, "0.3")
+        type(R.string.dist_price, "0.1")
+        type(R.string.dist_fee, "40")
+        compose.onNodeWithText(str(R.string.save)).performClick()
+        waitFor(str(R.string.tariff_own_title, "G12"))
+        waitFor(str(R.string.zone_hours, "dzienna", 15, 22))
+        nodes(str(R.string.tariff_unpriced, "").substringBefore(":")).assertCountEquals(0)
+        screenshot("tariffs-own-row")
+    }
+
+    @Test
+    fun backupRestoresTheHousehold() {
+        prepare()
+        val settings = SettingsStore(app)
+        val defaults = settings.backupJson()
+        val changed = Household(phases = 3, freezeLimit = FreezeLimit.KWH_4000)
+        settings.prefs = settings.prefs.copy(household = changed)
+        // A backup made before the household settings keeps the current ones.
+        settings.restoreBackup("""{"analysis_prefs":"{\"tariff\":\"G12\"}"}""")
+        assertEquals("G12", settings.prefs.tariff)
+        assertEquals(changed, settings.prefs.household)
+        settings.restoreBackup(defaults)
+        assertEquals("G11", settings.prefs.tariff)
+        assertEquals(Household(), settings.prefs.household)
+    }
+
+    @Test
+    fun growingLimitIsExplainedOnTheTimeline() {
+        prepare(
+            """{"mode":"NET_METERING","period":"ALL","billingDate":"2023-02-10"}""",
+            files = listOf("enea-freeze/2023.csv", "enea-freeze/2024.csv"),
+        )
+        waitFor(str(R.string.billing_chart_open))
+        nodes(str(R.string.billing_chart_open)).onFirst().performClick()
+        waitFor(str(R.string.billing_chart_growing_limit))
+        scrollTo(str(R.string.billing_chart_cost))
+        nodes(str(R.string.billing_chart_cost)).onFirst().performClick()
+        screenshot("billing-timeline-limit")
     }
 
     @Test

@@ -97,6 +97,7 @@ fun BillingCard(state: UiState, onSetDate: () -> Unit, onOpenChart: () -> Unit) 
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
             )
+        PriceInfoRows(b.result.priceInfo, a.inputs.today)
         MutedText(stringResource(R.string.billing_hint))
         TextButton(onClick = onOpenChart) { Text(stringResource(R.string.billing_chart_open)) }
     }
@@ -314,6 +315,7 @@ fun BillingTimelineScreen(state: UiState, viewModel: EanalizerViewModel, onBack:
                     }
                 )
             )
+            if (t.growingLimit) MutedText(stringResource(R.string.billing_chart_growing_limit))
         }
     }
 }
@@ -496,6 +498,7 @@ fun DepositScreen(state: UiState, onBack: () -> Unit) {
                     )
                 }
                 MutedText(stringResource(R.string.deposit_forecast_hint))
+                PriceInfoRows(a.outlookPrices, a.inputs.today)
             }
         }
     }
