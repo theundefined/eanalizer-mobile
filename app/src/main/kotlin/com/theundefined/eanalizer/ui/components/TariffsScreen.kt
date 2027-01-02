@@ -243,8 +243,7 @@ private fun BuiltInTariff(
             }
         }
     MutedText(
-        if (freeze == null)
-            stringResource(R.string.tariff_fixed_fee, num(period.fixedFee))
+        if (freeze == null) stringResource(R.string.tariff_fixed_fee, num(period.fixedFee))
         else
             stringResource(
                 R.string.tariff_fixed_fee_limit,

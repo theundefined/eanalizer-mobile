@@ -205,8 +205,7 @@ object Analyzer {
                 if (options.gridCharging) {
                     zones = tariffs.dayZones(tariff, date)
                     val prices = zones.mapNotNull { it?.price }
-                    cheapest =
-                        prices.minOrNull()?.takeIf { min -> prices.any { it > min + 1e-9 } }
+                    cheapest = prices.minOrNull()?.takeIf { min -> prices.any { it > min + 1e-9 } }
                 }
             }
             val min = cheapest
@@ -277,8 +276,7 @@ object Analyzer {
     ): AnalysisResult {
         fun flows(rs: List<HourlyRecord>) =
             simulate(rs, capacity, tariffs, tariff, storageEfficiency, options)
-        val prosumer =
-            records.any { it.oddaniePrzed > 0 } || allRecords.any { it.oddaniePrzed > 0 }
+        val prosumer = records.any { it.oddaniePrzed > 0 } || allRecords.any { it.oddaniePrzed > 0 }
         val raw = flows(records)
         val acc = LinkedHashMap<String, ZoneAcc>()
         var sim = raw
@@ -295,8 +293,7 @@ object Analyzer {
                 else null
             val earlier =
                 if (limitStart == null) emptyList()
-                else
-                    flows(allRecords.filter { it.timestamp >= limitStart && it.timestamp < start })
+                else flows(allRecords.filter { it.timestamp >= limitStart && it.timestamp < start })
             val pricing = tariffs.price(tariff, raw, netMeteringRatio, earlier, prosumer)
             sim = withPrices(raw, pricing.prices)
             addToZones(acc, sim, pricing.averageZonePrices)

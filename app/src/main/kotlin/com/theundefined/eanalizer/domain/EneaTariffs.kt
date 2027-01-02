@@ -226,10 +226,7 @@ class EneaTariffs(
                 get("mocowa", variant = household.annualUse.capacityKey),
                 get("przejsciowa", variant = household.annualUse.transitionKey),
                 get("abonament_dystrybucja", variant = household.billingKey),
-                get(
-                    "abonament_sprzedaz",
-                    variant = if (prosumer) "prosument" else "nie-prosument"
-                ),
+                get("abonament_sprzedaz", variant = if (prosumer) "prosument" else "nie-prosument"),
             )
         val feeSum = fees.sumOf { it.value }
         val zones = ZONES.getValue(tariff).first.distinct().sorted()
@@ -513,8 +510,7 @@ class EneaTariffs(
                     val limit = f.limit * covered / monthCount(start, f.end)
                     val share = if (toPay > 0) minOf(1.0, limit / toPay) else 1.0
                     shares[start] = share
-                    usage[start] =
-                        LimitUsage(limit, 0.0, toPay * share, toPay * (1 - share), true)
+                    usage[start] = LimitUsage(limit, 0.0, toPay * share, toPay * (1 - share), true)
                 }
             }
         }
@@ -669,8 +665,7 @@ class HouseholdTariffs(own: TariffTable, household: Household, today: LocalDate)
     override fun mostExpensiveZone(tariff: String, day: LocalDate) =
         source(tariff).mostExpensiveZone(tariff, day)
 
-    override fun limitStart(tariff: String, day: LocalDate) =
-        source(tariff).limitStart(tariff, day)
+    override fun limitStart(tariff: String, day: LocalDate) = source(tariff).limitStart(tariff, day)
 
     override fun price(
         tariff: String,

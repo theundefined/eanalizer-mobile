@@ -237,8 +237,7 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
         // Past costs at the prices chosen in the settings; outlooks (storage, extra load, deposit
         // forecast, annual base load) and the split by zones always at today's prices.
         val tariffs = HouseholdTariffs(own, prefs.household, today)
-        val current =
-            HouseholdTariffs(own, prefs.household.copy(prices = PriceMode.CURRENT), today)
+        val current = HouseholdTariffs(own, prefs.household.copy(prices = PriceMode.CURRENT), today)
         val dataStart = all.first().timestamp.toLocalDate()
         val dataEnd = all.last().timestamp.toLocalDate()
         val (from, to) =

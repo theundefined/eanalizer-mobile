@@ -141,8 +141,7 @@ object Billing {
                 points += BillingPoint(day, cost + fee, unused, unused - toPay, stats)
             } else {
                 val stats = zones.map { (name, z) -> z.stats(name) }
-                points +=
-                    BillingPoint(day, stats.sumOf { it.kosztPoboru } + fee, null, null, stats)
+                points += BillingPoint(day, stats.sumOf { it.kosztPoboru } + fee, null, null, stats)
             }
             day = day.plusDays(1)
         }

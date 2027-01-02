@@ -33,13 +33,13 @@ object Aggregation {
         records: List<HourlyRecord>,
         tariffs: TariffSource? = null,
         tariff: String? = null,
-    ): List<AggregateRow> = group(records, DAY, zoneOf(tariffs, tariff))
+    ): List<AggregateRow> = group(records, DAY, zoneOf(records, tariffs, tariff))
 
     fun monthly(
         records: List<HourlyRecord>,
         tariffs: TariffSource? = null,
         tariff: String? = null,
-    ): List<AggregateRow> = group(records, MONTH, zoneOf(tariffs, tariff))
+    ): List<AggregateRow> = group(records, MONTH, zoneOf(records, tariffs, tariff))
 
     /** Sum of all rows, keyed [key]. */
     fun total(rows: List<AggregateRow>, key: String = "RAZEM"): AggregateRow =
@@ -52,7 +52,11 @@ object Aggregation {
         )
 
     /** Zone resolver; null when there is nothing to split (no tariff or a single zone). */
-    private fun zoneOf(tariffs: TariffSource?, tariff: String?): ((HourlyRecord) -> ZonePrice?)? {
+    private fun zoneOf(
+        records: List<HourlyRecord>,
+        tariffs: TariffSource?,
+        tariff: String?,
+    ): ((HourlyRecord) -> ZonePrice?)? {
         if (tariffs == null || tariff == null) return null
         // Any week has both workdays and days off.
         val day = records.lastOrNull()?.timestamp?.toLocalDate() ?: return null

@@ -241,8 +241,7 @@ class LocalFilesAppTest {
         // Browse back to the price freeze.
         val frozen = str(R.string.tariff_within_limit, "1500", "")
         repeat(30) {
-            if (nodes(frozen).fetchSemanticsNodes().isNotEmpty() || scrollTo(frozen))
-                return@repeat
+            if (nodes(frozen).fetchSemanticsNodes().isNotEmpty() || scrollTo(frozen)) return@repeat
             scrollTo(str(R.string.tariffs_builtin_range, "", "").substringBefore(" –").trim())
             compose
                 .onAllNodesWithContentDescription(str(R.string.tariffs_earlier))
