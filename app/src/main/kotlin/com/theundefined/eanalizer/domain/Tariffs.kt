@@ -72,22 +72,59 @@ class TariffTable(val zones: List<TariffZone>) : TariffSource {
         netMeteringRatio: Double?,
         history: List<SimulationRow>,
         prosumer: Boolean,
-    ) =
-        Pricing(
-            prices = rows.map { resolve(it.timestamp, tariff) },
+    ): Pricing {
+        val prices = rows.map { resolve(it.timestamp, tariff) }
+        val unpriced = rows.filterIndexed { i, _ -> prices[i] == null }
+        val note = PriceNote.Unpriced(tariff, unpriced.size, unpriced.sumOf { it.poborZSieci })
+        val from = rows.first().timestamp.toLocalDate()
+        val to = rows.last().timestamp.toLocalDate()
+        return Pricing(
+            prices = prices,
             fees = FixedFees(fixedFee(tariff)),
-            averageZonePrices = false,
+            // A zone usually has one price, but nothing stops the user from setting more.
+            averageZonePrices =
+                rules(tariff)
+                    .distinctBy { Triple(it.zoneName, it.energyPrice, it.distPrice) }
+                    .groupBy { it.zoneName }
+                    .any { it.value.size > 1 },
             info =
                 PriceInfo(
-                    listOf(
-                        PriceSpan(
-                            rows.first().timestamp.toLocalDate(),
-                            rows.last().timestamp.toLocalDate(),
-                            PriceKind.OWN,
-                        )
-                    )
+                    listOf(PriceSpan(from, to, PriceKind.OWN)),
+                    if (unpriced.isEmpty()) emptyList() else listOf(note),
                 ),
         )
+    }
+
+    /**
+     * Saves [zone] as the row [index], or as a new one when there is no such row. The first own row
+     * of a built-in tariff starts from its complete price list ([builtIn] by name, null for other
+     * tariffs) with the hours of [zone] replaced, so that no hour is left without a price.
+     */
+    fun withRow(
+        index: Int,
+        zone: TariffZone,
+        builtIn: (String) -> List<TariffZone>?,
+    ): TariffTable {
+        if (zones.none { it.tariff.equals(zone.tariff, ignoreCase = true) })
+            builtIn(zone.tariff)?.let { base ->
+                return TariffTable(zones.filterIndexed { i, _ -> i != index } + zone.over(base))
+            }
+        return TariffTable(
+            if (index in zones.indices) zones.mapIndexed { i, z -> if (i == index) zone else z }
+            else zones + zone
+        )
+    }
+
+    /** Rows [base] of one tariff with the hours and the fixed fee of this row replaced. */
+    private fun TariffZone.over(base: List<TariffZone>): List<TariffZone> {
+        val name = base.first().tariff
+        val own = ZonePrice(zoneName, energyPrice, distPrice)
+        fun hours(weekend: Boolean, type: DayType) =
+            TariffTable(base).hourlyZones(name, weekend).mapIndexed { h, p ->
+                if (covers(h) && (dayType == DayType.ALL || dayType == type)) own else p
+            }
+        return rows(name, hours(false, DayType.WEEKDAY), hours(true, DayType.WEEKEND), distFee)
+    }
 
     private fun zoneAt(rules: List<TariffZone>, hour: Int, weekend: Boolean): ZonePrice? {
         val dayType =
@@ -144,6 +181,36 @@ class TariffTable(val zones: List<TariffZone>) : TariffSource {
             "tariff,zone_name,day_type,start_hour,end_hour,energy_price,dist_price,dist_fee"
 
         val EMPTY = TariffTable(emptyList())
+
+        /** Rows of [tariff] with the given prices of the hours of workdays and days off. */
+        internal fun rows(
+            tariff: String,
+            work: List<ZonePrice?>,
+            free: List<ZonePrice?>,
+            fee: Double,
+        ): List<TariffZone> {
+            fun rows(type: DayType, hours: List<ZonePrice?>): List<TariffZone> {
+                val starts = (0..23).filter { hours[it] != hours[(it + 23) % 24] }
+                // The last range may go over midnight; without any change it is the whole day.
+                return starts.ifEmpty { listOf(0) }.mapIndexedNotNull { i, start ->
+                    val end = starts.getOrNull(i + 1) ?: starts.firstOrNull() ?: 24
+                    hours[start]?.let { p ->
+                        TariffZone(
+                            tariff,
+                            p.zone,
+                            type,
+                            start,
+                            if (end == 0) 24 else end,
+                            p.energyPrice,
+                            p.distPrice,
+                            fee,
+                        )
+                    }
+                }
+            }
+            return if (work == free) rows(DayType.ALL, work)
+            else rows(DayType.WEEKDAY, work) + rows(DayType.WEEKEND, free)
+        }
 
         /**
          * The table the app came with before the built-in [EneaTariffs] (gross prices, ENEA 2026);

@@ -39,6 +39,8 @@ data class BillingPoint(
     val balance: Double? = null,
     /** Per-zone (tariff) split of the day's state; empty with a net-billing settlement. */
     val zones: List<ZoneStats> = emptyList(),
+    /** Net-metering: on that day some energy was above the price-freeze kWh limit. */
+    val aboveLimit: Boolean = false,
 )
 
 /** Cost since the settlement date day by day, and the same days of the year before. */
@@ -48,7 +50,14 @@ data class BillingTimeline(
     val previous: List<BillingPoint>,
     /** Cycles 2, 3, ... years before the current one (nearest first), as full as [previous]. */
     val older: List<List<BillingPoint>> = emptyList(),
-)
+) {
+    /**
+     * Cost may drop on the first day of a month: with net-metering the kWh limit grows by month
+     * ([PriceInfo.growingLimit]).
+     */
+    val growingLimit: Boolean
+        get() = (older + listOf(current, previous)).any { c -> c.any { it.aboveLimit } }
+}
 
 object Billing {
     /**
@@ -88,7 +97,8 @@ object Billing {
      * [BillingPoint]s of [period] for every day - the last one equals its total and unused credit,
      * and each equals [toDate] up to that day. Days without data carry the previous values. With
      * [settle] (net-billing) the cost and deposit come from settling the rows up to the day, only
-     * every [settleStep] days and on the last day (it is much slower).
+     * every [settleStep] days and on the last day (it is much slower). [onDay] is called before
+     * every day; it may throw to cancel.
      */
     fun timeline(
         period: BillingToDate,
@@ -96,49 +106,54 @@ object Billing {
         netMeteringRatio: Double? = null,
         settle: ((List<SimulationRow>, Double) -> NetBillingResult?)? = null,
         settleStep: Int = 7,
+        onDay: () -> Unit = {},
     ): List<BillingPoint> {
         val (from, to, result) = period
         val simulation = result.simulation
         // Net-metering with a kWh limit: what fits in the limit depends on the credit of the whole
         // range, so every day has its own prices.
-        val reprice = netMeteringRatio != null && result.priceInfo.spans.any { it.limit != null }
+        val repriced =
+            if (netMeteringRatio == null || result.priceInfo.spans.none { it.limit != null }) null
+            else tariffs.creditPricing(result.tariff, netMeteringRatio, result.prosumer)
         val acc = LinkedHashMap<String, Analyzer.ZoneAcc>()
-        val average = result.priceInfo.spans.none { it.kind == PriceKind.OWN }
         val points = ArrayList<BillingPoint>()
         var i = 0
         var day = from
         while (day <= to) {
+            onDay()
             val end = day.plusDays(1).atStartOfDay()
             val start = i
             while (i < simulation.size && simulation[i].timestamp < end) i++
-            val rows = simulation.subList(0, i)
+            val added = simulation.subList(start, i)
             var zones: Map<String, Analyzer.ZoneAcc> = acc
-            var fees = result.fees
-            if (reprice && rows.isNotEmpty()) {
-                val pricing =
-                    tariffs.price(
-                        result.tariff,
-                        rows,
-                        netMeteringRatio,
-                        prosumer = result.prosumer,
-                    )
-                fees = pricing.fees
+            val fee: Double
+            var aboveLimit = false
+            if (repriced != null) {
+                repriced.add(day, added)
+                val state = repriced.settle()
+                fee = state.fixedFees
+                aboveLimit = state.aboveLimit
                 zones =
                     LinkedHashMap<String, Analyzer.ZoneAcc>().also {
-                        Analyzer.addToZones(it, Analyzer.withPrices(rows, pricing.prices), average)
+                        for (v in state.volumes) {
+                            val z = it.getOrPut(v.price.zone) { Analyzer.ZoneAcc(v.price, true) }
+                            z.add(v.price, v.pobor, v.oddanie, v.hours)
+                        }
                     }
-            } else Analyzer.addToZones(acc, simulation.subList(start, i), average)
-            val fee = fees.prorated(from, day)
+            } else {
+                Analyzer.addToZones(acc, added, result.averageZonePrices)
+                fee = result.fees.prorated(from, day)
+            }
             if (settle != null) {
                 val offset = day.toEpochDay() - from.toEpochDay()
                 if (offset % settleStep == 0L || day == to)
-                    settle(rows, fee)?.let {
+                    settle(simulation.subList(0, i), fee)?.let {
                         points += BillingPoint(day, it.calkowityKoszt, it.depozytPozostaly)
                     }
             } else if (netMeteringRatio != null) {
                 val (stats, cost, unused) = Analyzer.netMetering(zones, netMeteringRatio)
                 val toPay = stats.sumOf { it.energiaDoOplacenia ?: 0.0 }
-                points += BillingPoint(day, cost + fee, unused, unused - toPay, stats)
+                points += BillingPoint(day, cost + fee, unused, unused - toPay, stats, aboveLimit)
             } else {
                 val stats = zones.map { (name, z) -> z.stats(name) }
                 points += BillingPoint(day, stats.sumOf { it.kosztPoboru } + fee, null, null, stats)
@@ -167,8 +182,9 @@ object Billing {
         tariff: String,
         netMeteringRatio: Double? = null,
         settle: ((List<SimulationRow>, Double) -> NetBillingResult?)? = null,
+        onDay: () -> Unit = {},
     ): List<BillingPoint> =
         toDate(records, from, to, tariffs, tariff, netMeteringRatio)?.let {
-            timeline(it, tariffs, netMeteringRatio, settle)
+            timeline(it, tariffs, netMeteringRatio, settle, onDay = onDay)
         } ?: emptyList()
 }

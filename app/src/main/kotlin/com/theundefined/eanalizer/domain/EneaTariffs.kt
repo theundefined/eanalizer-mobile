@@ -176,6 +176,10 @@ data class RatePeriod(
         val fixedFee: Double,
     )
 
+    /** Fixed fee when [share] of it is frozen. */
+    fun fee(share: Double): Double =
+        if (freeze == null) fixedFee else share * freeze.fixedFee + (1 - share) * fixedFee
+
     /** Price of [zone] when [share] of the energy is within the freeze limit. */
     fun blended(zone: String, share: Double): ZonePrice {
         val above = prices.getValue(zone)
@@ -200,7 +204,7 @@ class EneaTariffs(
     private val today: LocalDate,
     private val rates: RateTable = RateTable.builtIn,
 ) : TariffSource {
-    override val tariffNames: List<String> = ZONES.keys.toList()
+    override val tariffNames: List<String> = NAMES
 
     private val periods = HashMap<Pair<String, Boolean>, List<RatePeriod>>()
     private val lastDay = DayZonesMemo()
@@ -364,9 +368,7 @@ class EneaTariffs(
             fees =
                 FixedFees { d ->
                     val p = at(periods, d)
-                    val share = p.freeze?.let { freeze.feeShare(it.start, d) } ?: 0.0
-                    if (p.freeze == null) p.fixedFee
-                    else share * p.freeze.fixedFee + (1 - share) * p.fixedFee
+                    p.fee(p.freeze?.let { freeze.feeShare(it.start, d) } ?: 0.0)
                 },
             averageZonePrices = true,
             info = PriceInfo(spans(hours, freeze.usage), notes),
@@ -438,52 +440,79 @@ class EneaTariffs(
 
     private class Volume {
         var import = 0.0
+        var export = 0.0
         var hours = 0
+    }
+
+    /** Result of [CreditMeter.solve]. */
+    private class CreditShares(
+        /** Start of a limit period -> share of its energy within the limit. */
+        val shares: Map<LocalDate, Double>,
+        val usage: Map<LocalDate, LimitUsage>,
+    ) {
+        fun of(period: RatePeriod) = period.freeze?.let { shares.getValue(it.start) } ?: 0.0
     }
 
     /**
      * Net-metering, an approximation: the share of the energy left after the credit that fits in
      * the limit. The energy to pay for in a zone is divided between limit periods by import, the
-     * limit by the months of the limit period covered by the range.
+     * limit by the months of the limit period covered by the range. Keeps only sums by zone and
+     * rate period, so [solve] is quick for any length of the range.
      */
-    private fun afterCredit(hours: List<Hour>, ratio: Double): FreezeResult {
-        val imported = LinkedHashMap<String, Double>()
-        val exported = HashMap<String, Double>()
-        val volumes = HashMap<String, LinkedHashMap<RatePeriod, Volume>>()
-        val limits = LinkedHashMap<LocalDate, RatePeriod.Freeze>()
-        var period: RatePeriod? = null
-        val current = HashMap<String, Volume>()
-        for (h in hours) {
-            if (h.period !== period) {
-                period = h.period
+    private class CreditMeter(private val ratio: Double) {
+        /** Zone -> rate period -> volume, both in the order of appearance. */
+        val volumes = LinkedHashMap<String, LinkedHashMap<RatePeriod, Volume>>()
+        private val limits = LinkedHashMap<LocalDate, RatePeriod.Freeze>()
+        private var period: RatePeriod? = null
+        private val current = HashMap<String, Volume>()
+        private var first: LocalDate? = null
+        private var last: LocalDate? = null
+
+        fun add(period: RatePeriod, zone: String, day: LocalDate, row: SimulationRow) {
+            if (period !== this.period) {
+                this.period = period
                 current.clear()
-                h.period.freeze?.let { limits[it.start] = it }
+                period.freeze?.let { limits[it.start] = it }
             }
-            imported[h.zone] = (imported[h.zone] ?: 0.0) + h.row.poborZSieci
-            exported[h.zone] = (exported[h.zone] ?: 0.0) + h.row.oddanieDoSieci
+            if (first == null) first = day
+            last = day
             val v =
-                current.getOrPut(h.zone) {
-                    volumes.getOrPut(h.zone) { LinkedHashMap() }.getOrPut(h.period) { Volume() }
+                current.getOrPut(zone) {
+                    volumes.getOrPut(zone) { LinkedHashMap() }.getOrPut(period) { Volume() }
                 }
-            v.import += h.row.poborZSieci
+            v.import += row.poborZSieci
+            v.export += row.oddanieDoSieci
             v.hours++
         }
-        val shares = HashMap<LocalDate, Double>()
-        limits.keys.forEach { shares[it] = 1.0 }
-        fun shareOf(p: RatePeriod) = p.freeze?.let { shares.getValue(it.start) } ?: 0.0
-        fun averagePrice(zone: String): Double {
-            val parts = volumes.getValue(zone)
-            fun weight(v: Volume) =
-                if (imported.getValue(zone) > 0) v.import else v.hours.toDouble()
-            return parts.entries.sumOf { (p, v) -> weight(v) * p.blended(zone, shareOf(p)).price } /
-                parts.values.sumOf { weight(it) }
+
+        private fun averagePrice(
+            byPeriod: Map<RatePeriod, Volume>,
+            zone: String,
+            shares: CreditShares,
+        ): Double {
+            val imported = byPeriod.values.sumOf { it.import }
+            fun weight(v: Volume) = if (imported > 0) v.import else v.hours.toDouble()
+            val sum = byPeriod.entries.sumOf { (p, v) ->
+                weight(v) * p.blended(zone, shares.of(p)).price
+            }
+            return sum / byPeriod.values.sumOf { weight(it) }
         }
-        val usage = HashMap<LocalDate, LimitUsage>()
-        if (limits.isNotEmpty()) {
+
+        fun solve(): CreditShares {
+            val shares = HashMap<LocalDate, Double>()
+            limits.keys.forEach { shares[it] = 1.0 }
+            val usage = HashMap<LocalDate, LimitUsage>()
+            val result = CreditShares(shares, usage)
+            val from = first
+            val to = last
+            if (limits.isEmpty() || from == null || to == null) return result
+            val imported = volumes.mapValues { (_, v) -> v.values.sumOf { it.import } }
+            val exported = volumes.mapValues { (_, v) -> v.values.sumOf { it.export } }
             var order = emptyList<String>()
             // The order of zones depends on prices and those on the shares; usually one pass.
-            for (pass in 0 until imported.size + 2) {
-                val next = imported.keys.sortedByDescending { averagePrice(it) }
+            for (pass in 0 until volumes.size + 2) {
+                val prices = volumes.mapValues { (zone, v) -> averagePrice(v, zone, result) }
+                val next = volumes.keys.sortedByDescending { prices.getValue(it) }
                 if (next == order) break
                 order = next
                 val payable = HashMap<String, Double>()
@@ -500,28 +529,82 @@ class EneaTariffs(
                             .filter { imported.getValue(it) > 0 }
                             .sumOf { zone ->
                                 val inPeriod =
-                                    volumes
-                                        .getValue(zone)
-                                        .filterKeys { it.freeze?.start == start }
-                                        .values
-                                        .sumOf { it.import }
+                                    volumes.getValue(zone).entries.sumOf { (p, v) ->
+                                        if (p.freeze?.start == start) v.import else 0.0
+                                    }
                                 payable.getValue(zone) * inPeriod / imported.getValue(zone)
                             }
-                    val covered =
-                        monthCount(maxOf(hours.first().day, start), minOf(hours.last().day, f.end))
+                    val covered = monthCount(maxOf(from, start), minOf(to, f.end))
                     val limit = f.limit * covered / monthCount(start, f.end)
                     val share = if (toPay > 0) minOf(1.0, limit / toPay) else 1.0
                     shares[start] = share
                     usage[start] = LimitUsage(limit, 0.0, toPay * share, toPay * (1 - share), true)
                 }
             }
+            return result
         }
+    }
+
+    private fun afterCredit(hours: List<Hour>, ratio: Double): FreezeResult {
+        val meter = CreditMeter(ratio)
+        for (h in hours) meter.add(h.period, h.zone, h.day, h.row)
+        val solved = meter.solve()
         val blended =
-            volumes.mapValues { (zone, byPeriod) ->
-                byPeriod.keys.associate { it.start to it.blended(zone, shareOf(it)) }
+            meter.volumes.mapValues { (zone, byPeriod) ->
+                byPeriod.keys.associate { it.start to it.blended(zone, solved.of(it)) }
             }
         val prices = hours.map { blended.getValue(it.zone).getValue(it.period.start) }
-        return FreezeResult(prices, usage) { start, _ -> shares[start] ?: 1.0 }
+        return FreezeResult(prices, solved.usage) { start, _ -> solved.shares[start] ?: 1.0 }
+    }
+
+    override fun creditPricing(
+        tariff: String,
+        netMeteringRatio: Double,
+        prosumer: Boolean,
+    ): CreditPricing {
+        val name = canonical(tariff)
+        return DailyCredit(name, periods(name, prosumer), netMeteringRatio)
+    }
+
+    private inner class DailyCredit(
+        private val tariff: String,
+        private val periods: List<RatePeriod>,
+        ratio: Double,
+    ) : CreditPricing {
+        private val meter = CreditMeter(ratio)
+
+        /** Months (by days) spent in each rate period, for the fixed fees. */
+        private val months = LinkedHashMap<LocalDate, PeriodMonths>()
+
+        override fun add(day: LocalDate, rows: List<SimulationRow>) {
+            val period = at(periods, day)
+            months.getOrPut(period.start) { PeriodMonths(period) }.count +=
+                1.0 / day.lengthOfMonth()
+            val zones = hourZones(tariff, Insights.isWorkday(day))
+            for (row in rows) meter.add(period, zones[row.timestamp.hour], day, row)
+        }
+
+        override fun settle(): CreditState {
+            val solved = meter.solve()
+            return CreditState(
+                volumes =
+                    meter.volumes.flatMap { (zone, byPeriod) ->
+                        byPeriod.map { (p, v) ->
+                            PricedVolume(p.blended(zone, solved.of(p)), v.import, v.export, v.hours)
+                        }
+                    },
+                fixedFees =
+                    months.values.sumOf { m ->
+                        val share = m.period.freeze?.let { solved.shares[it.start] ?: 1.0 } ?: 0.0
+                        m.count * m.period.fee(share)
+                    },
+                aboveLimit = solved.usage.values.any { it.above > EPSILON_KWH },
+            )
+        }
+    }
+
+    private class PeriodMonths(val period: RatePeriod) {
+        var count = 0.0
     }
 
     /** Price spans of the range; neighbours of the same kind are merged. */
@@ -593,25 +676,13 @@ class EneaTariffs(
     fun asTable(tariff: String, day: LocalDate, prosumer: Boolean = false): List<TariffZone> {
         val name = canonical(tariff)
         val period = periodAt(name, day, prosumer)
-        fun rows(type: DayType, hours: List<String>): List<TariffZone> {
-            val starts = (0..23).filter { it == 0 || hours[it] != hours[it - 1] }
-            return starts.mapIndexed { i, start ->
-                val price = period.prices.getValue(hours[start])
-                TariffZone(
-                    name,
-                    price.zone,
-                    type,
-                    start,
-                    starts.getOrNull(i + 1) ?: 24,
-                    round6(price.energyPrice),
-                    round6(price.distPrice),
-                    round6(period.fixedFee),
-                )
+        fun prices(hours: List<String>) =
+            hours.map { zone ->
+                val p = period.prices.getValue(zone)
+                ZonePrice(zone, round6(p.energyPrice), round6(p.distPrice))
             }
-        }
         val (work, free) = ZONES.getValue(name)
-        return if (work == free) rows(DayType.ALL, work)
-        else rows(DayType.WEEKDAY, work) + rows(DayType.WEEKEND, free)
+        return TariffTable.rows(name, prices(work), prices(free), round6(period.fixedFee))
     }
 
     private fun round6(v: Double) = Math.round(v * 1e6) / 1e6
@@ -640,6 +711,9 @@ class EneaTariffs(
                         List(24) { "pozaszczytowa" }),
             )
         }
+
+        /** Names of the built-in tariffs. */
+        val NAMES: List<String> = ZONES.keys.toList()
     }
 }
 
@@ -660,6 +734,10 @@ class HouseholdTariffs(own: TariffTable, household: Household, today: LocalDate)
     fun isOwn(tariff: String): Boolean =
         own.tariffNames.any { it.equals(tariff, ignoreCase = true) }
 
+    /** Own prices of [tariff] leave out some hours, so its cost is too low. */
+    fun isIncomplete(tariff: String): Boolean =
+        isOwn(tariff) && listOf(false, true).any { null in own.hourlyZones(tariff, it) }
+
     private fun source(tariff: String): TariffSource = if (isOwn(tariff)) own else builtIn
 
     override fun dayZones(tariff: String, day: LocalDate) = source(tariff).dayZones(tariff, day)
@@ -676,4 +754,7 @@ class HouseholdTariffs(own: TariffTable, household: Household, today: LocalDate)
         history: List<SimulationRow>,
         prosumer: Boolean,
     ) = source(tariff).price(tariff, rows, netMeteringRatio, history, prosumer)
+
+    override fun creditPricing(tariff: String, netMeteringRatio: Double, prosumer: Boolean) =
+        source(tariff).creditPricing(tariff, netMeteringRatio, prosumer)
 }

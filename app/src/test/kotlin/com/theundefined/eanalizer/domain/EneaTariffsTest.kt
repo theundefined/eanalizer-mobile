@@ -498,7 +498,120 @@ class EneaTariffsTest {
         }
     }
 
+    @Test
+    fun netMeteringTimelineEqualsSettlingEveryDay() {
+        // Little exported in winter: the limit is exceeded in some months and not in others. With a
+        // day without data and a rate change inside a month.
+        val all =
+            hourly(
+                    at(2022, 11, 20),
+                    at(2024, 8, 10),
+                    { if (it.hour >= 16) 1.1 else 0.3 },
+                    { if (it.hour in 9..14 && it.monthValue in 4..9) 1.6 else 0.0 },
+                )
+                .filter { it.timestamp.toLocalDate() != day(2023, 2, 28) }
+        for (tariff in listOf("G11", "G12w")) {
+            val from = day(2022, 12, 10)
+            val to = day(2024, 8, 9)
+            val points = Billing.timelineOf(all, from, to, enea, tariff, 0.7)
+            assertEquals(to.toEpochDay() - from.toEpochDay() + 1, points.size.toLong())
+            for (p in points) {
+                val expected = Billing.toDate(all, from, p.date, enea, tariff, 0.7)!!
+                val what = "$tariff ${p.date}"
+                assertEquals(what, expected.total, p.cost, 1e-6)
+                assertEquals(what, expected.result.unusedCredit!!, p.credit!!, 1e-6)
+                assertEquals(what, expected.result.priceInfo.growingLimit, p.aboveLimit)
+                assertEquals(what, expected.result.zones.map { it.zone }, p.zones.map { it.zone })
+                expected.result.zones.zip(p.zones) { e, z ->
+                    assertEquals(what, e.kosztPoboru, z.kosztPoboru, 1e-6)
+                    assertEquals(what, e.price, z.price, 1e-9)
+                    assertEquals(what, e.distPrice, z.distPrice, 1e-9)
+                }
+            }
+            // The limit grows by month, so the cost drops on some first days of a month.
+            val drops = points.zipWithNext().filter { (a, b) -> b.cost < a.cost - 1 }
+            assertTrue(drops.any { it.second.date.dayOfMonth == 1 })
+            assertTrue(BillingTimeline(emptyList(), points).growingLimit)
+        }
+        val later = Billing.timelineOf(all, day(2024, 7, 1), day(2024, 8, 9), enea, "G11", 0.7)
+        assertFalse(BillingTimeline(later, emptyList()).growingLimit)
+    }
+
+    @Test
+    fun timelineCanBeCancelled() {
+        val all = hourly(at(2023, 1, 1), at(2024, 1, 1), { 1.0 })
+        val period = Billing.toDate(all, day(2023, 1, 1), day(2023, 12, 31), enea, "G11", 0.8)!!
+        var days = 0
+        assertThrows(IllegalStateException::class.java) {
+            Billing.timeline(period, enea, 0.8, onDay = { check(++days < 5) })
+        }
+        assertEquals(5, days)
+    }
+
     // --- own prices and settings ---
+
+    @Test
+    fun firstOwnRowOfABuiltInTariffKeepsTheOtherHours() {
+        val night = TariffZone("g12", "nocna", DayType.ALL, 22, 6, 0.3, 0.1, 40.0)
+        val table = TariffTable.EMPTY.withRow(-1, night) { enea.asTable(it, today) }
+        assertEquals(listOf("G12"), table.tariffNames)
+        assertEquals(40.0, table.fixedFee("G12"), 0.0)
+        for (d in listOf(day(2026, 11, 14), day(2026, 11, 16))) {
+            for (h in 0..23) {
+                val own = table.resolve(d.atTime(h, 0), "G12")!!
+                val builtIn = enea.resolve(d.atTime(h, 0), "G12")!!
+                assertEquals(builtIn.zone, own.zone)
+                val expected = if (h >= 22 || h < 6) 0.4 else builtIn.price
+                assertEquals("$d $h", expected, own.price, 1e-6)
+            }
+        }
+        // The night zone has two prices now: both are charged.
+        val records = hourly(at(2026, 11, 16), at(2026, 11, 17), { 1.0 })
+        val r = Analyzer.runFullAnalysis(records, 0.0, table, "G12")
+        assertEquals(r.simulation.sumOf { it.price!!.price }, r.energyCost, 1e-9)
+        assertFalse(r.priceInfo.incomplete)
+
+        // A weekend row over workday/weekend prices.
+        val weekend = TariffZone("G12w", "weekend", DayType.WEEKEND, 0, 24, 0.2, 0.1, 50.0)
+        val g12w = table.withRow(-1, weekend) { enea.asTable(it, today) }
+        assertEquals("weekend", g12w.resolve(at(2026, 11, 14, 10), "G12w")?.zone)
+        assertEquals("szczytowa", g12w.resolve(at(2026, 11, 16, 10), "G12w")?.zone)
+        assertEquals(40.0, g12w.fixedFee("G12"), 0.0)
+    }
+
+    @Test
+    fun rowsOfOwnTariffsAreAddedAndReplacedAsTheyAre() {
+        val builtIn = { name: String ->
+            if (name in enea.tariffNames) enea.asTable(name, today) else null
+        }
+        val row = TariffZone("Moja", "stala", DayType.ALL, 0, 12, 0.9, 0.1, 5.0)
+        val one = TariffTable.EMPTY.withRow(-1, row, builtIn)
+        assertEquals(listOf(row), one.zones)
+        val changed = row.copy(endHour = 24)
+        assertEquals(listOf(changed), one.withRow(0, changed, builtIn).zones)
+        val second = row.copy(startHour = 12, endHour = 24)
+        assertEquals(listOf(row, second), one.withRow(-1, second, builtIn).zones)
+        // Renamed to a built-in tariff: that one starts complete, the old row is gone.
+        val renamed = one.withRow(0, row.copy(tariff = "G11"), builtIn)
+        assertEquals(listOf("G11"), renamed.tariffNames)
+        assertTrue(renamed.hourlyZones("G11", false).all { it != null })
+    }
+
+    @Test
+    fun hoursWithoutAPriceAreReported() {
+        val table =
+            TariffTable(listOf(TariffZone("G12", "nocna", DayType.WEEKDAY, 22, 6, 0.3, 0.1, 40.0)))
+        // Monday: 16 hours without a price.
+        val records = hourly(at(2026, 11, 16), at(2026, 11, 17), { 0.5 })
+        val info = Analyzer.runFullAnalysis(records, 0.0, table, "G12").priceInfo
+        assertEquals(listOf(PriceNote.Unpriced("G12", 16, 8.0)), info.notes)
+        assertTrue(info.incomplete)
+        val tariffs = HouseholdTariffs(table, Household(), today)
+        assertTrue(tariffs.isIncomplete("G12"))
+        assertFalse(tariffs.isIncomplete("G11"))
+        val complete = TariffTable(enea.asTable("G12w", today))
+        assertFalse(HouseholdTariffs(complete, Household(), today).isIncomplete("G12w"))
+    }
 
     @Test
     fun ownPricesReplaceOnlyTheirTariffs() {

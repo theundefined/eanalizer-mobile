@@ -73,6 +73,8 @@ data class AnalysisResult(
     val priceInfo: PriceInfo,
     /** The household exports energy, which selects the seller's fixed fee. */
     val prosumer: Boolean,
+    /** See [Pricing.averageZonePrices]. */
+    val averageZonePrices: Boolean,
 )
 
 data class DailyTrends(val totalDays: Int, val surplusDays: Int) {
@@ -115,14 +117,14 @@ object Analyzer {
                     else -> distPriceSum / hours
                 }
 
-        fun add(row: SimulationRow, p: ZonePrice) {
-            pobor += row.poborZSieci
-            oddanie += row.oddanieDoSieci
-            koszt += row.poborZSieci * if (average) p.price else first.price
-            kosztDystrybucji += row.poborZSieci * p.distPrice
-            hours++
-            priceSum += p.price
-            distPriceSum += p.distPrice
+        fun add(p: ZonePrice, pobor: Double, oddanie: Double, hours: Int = 1) {
+            this.pobor += pobor
+            this.oddanie += oddanie
+            koszt += pobor * if (average) p.price else first.price
+            kosztDystrybucji += pobor * p.distPrice
+            this.hours += hours
+            priceSum += hours * p.price
+            distPriceSum += hours * p.distPrice
         }
 
         fun stats(name: String) = ZoneStats(name, price, distPrice, pobor, oddanie, koszt)
@@ -136,7 +138,9 @@ object Analyzer {
     ) {
         for (row in rows) {
             val p = row.price ?: continue
-            into.getOrPut(p.zone) { ZoneAcc(p, average) }.add(row, p)
+            into
+                .getOrPut(p.zone) { ZoneAcc(p, average) }
+                .add(p, row.poborZSieci, row.oddanieDoSieci)
         }
     }
 
@@ -282,6 +286,7 @@ object Analyzer {
         var sim = raw
         var fees = FixedFees(0.0)
         var info = PriceInfo()
+        var average = false
         var fixed = 0.0
         var months = 0
         if (raw.isNotEmpty()) {
@@ -296,7 +301,8 @@ object Analyzer {
                 else flows(allRecords.filter { it.timestamp >= limitStart && it.timestamp < start })
             val pricing = tariffs.price(tariff, raw, netMeteringRatio, earlier, prosumer)
             sim = withPrices(raw, pricing.prices)
-            addToZones(acc, sim, pricing.averageZonePrices)
+            average = pricing.averageZonePrices
+            addToZones(acc, sim, average)
             fees = pricing.fees
             info = pricing.info
             fixed = fees.months(from, to)
@@ -333,6 +339,7 @@ object Analyzer {
             fees = fees,
             priceInfo = info,
             prosumer = prosumer,
+            averageZonePrices = average,
         )
     }
 

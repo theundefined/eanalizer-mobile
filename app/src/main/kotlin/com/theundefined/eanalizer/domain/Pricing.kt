@@ -41,7 +41,38 @@ interface TariffSource {
         history: List<SimulationRow> = emptyList(),
         prosumer: Boolean = false,
     ): Pricing
+
+    /**
+     * Net-metering of a range growing day by day, giving for each day the same prices as [price];
+     * null when prices don't depend on the energy left after the credit.
+     */
+    fun creditPricing(
+        tariff: String,
+        netMeteringRatio: Double,
+        prosumer: Boolean = false,
+    ): CreditPricing? = null
 }
+
+/** See [TariffSource.creditPricing]. */
+interface CreditPricing {
+    /** Adds the next [day] with its [rows] (none when the data has a gap). */
+    fun add(day: LocalDate, rows: List<SimulationRow>)
+
+    /** State as if the range were settled after the last added day. */
+    fun settle(): CreditState
+}
+
+class CreditState(
+    /** Volumes by zone (in the order of appearance) and price. */
+    val volumes: List<PricedVolume>,
+    /** Fixed fees prorated by days, see [FixedFees.prorated]. */
+    val fixedFees: Double,
+    /** Some energy is above the kWh limit. */
+    val aboveLimit: Boolean,
+)
+
+/** Energy of [hours] hours with the same zone and price. */
+class PricedVolume(val price: ZonePrice, val pobor: Double, val oddanie: Double, val hours: Int)
 
 /** Zone and list price of the hour of [ts]; see [TariffSource.dayZones]. */
 fun TariffSource.resolve(ts: LocalDateTime, tariff: String): ZonePrice? =
@@ -182,10 +213,27 @@ sealed interface PriceNote {
         val hours: Int,
         val firstKnown: LocalDate,
     ) : PriceNote
+
+    /**
+     * Own prices of [tariff] leave out [hours] hours of the range: their [kwh] of import cost
+     * nothing, so the cost is too low.
+     */
+    data class Unpriced(val tariff: String, val hours: Int, val kwh: Double) : PriceNote
 }
 
 /** What prices an analysis used, for the user. */
 data class PriceInfo(
     val spans: List<PriceSpan> = emptyList(),
     val notes: List<PriceNote> = emptyList(),
-)
+) {
+    /** Some hours have no price, so the cost can't be compared with other tariffs. */
+    val incomplete: Boolean
+        get() = notes.any { it is PriceNote.Unpriced }
+
+    /**
+     * Net-metering above the kWh limit: the limit grows with every month of the range, so a longer
+     * range may cost less.
+     */
+    val growingLimit: Boolean
+        get() = spans.any { s -> s.limit?.let { it.afterCredit && it.above > 0 } ?: false }
+}

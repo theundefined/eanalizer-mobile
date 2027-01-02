@@ -197,9 +197,8 @@ class GoldenDatasetTest : GoldenTest("eanalizer-golden.json") {
         assertEquals((10..15).map { LocalDateTime.of(2025, 6, 10, it, 0) }, missing)
     }
 
-    @Test
-    fun monthlyAndDailyAggregatesMatchEanalizer() {
-        val monthly = golden.obj("monthly")
+    private fun assertMonthly(expected: JsonObject, records: List<HourlyRecord>) {
+        val monthly = expected.obj("monthly")
         val rows = Aggregation.monthly(records)
         assertEquals(monthly.keys.toList(), rows.map { it.key })
         for (row in rows) {
@@ -207,12 +206,19 @@ class GoldenDatasetTest : GoldenTest("eanalizer-golden.json") {
             val actual = listOf(row.poborPrzed, row.oddaniePrzed, row.pobor, row.oddanie)
             e.zip(actual).forEach { (x, a) -> assertEquals(row.key, x, a, eps) }
         }
-        val totals = golden.obj("totals")
+        val totals = expected.obj("totals")
         val total = Aggregation.total(rows)
         assertEquals(totals.num("pobor_przed"), total.poborPrzed, eps)
         assertEquals(totals.num("oddanie_przed"), total.oddaniePrzed, eps)
         assertEquals(totals.num("pobor"), total.pobor, eps)
         assertEquals(totals.num("oddanie"), total.oddanie, eps)
+    }
+
+    @Test
+    fun monthlyAndDailyAggregatesMatchEanalizer() {
+        assertMonthly(golden, records)
+        assertMonthly(golden.obj("freeze"), frozen)
+        val total = Aggregation.total(Aggregation.monthly(records))
         // Daily rows add up to the same totals.
         val daily = Aggregation.daily(records)
         assertEquals(golden.getValue("days").jsonPrimitive.int, daily.size)
