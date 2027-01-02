@@ -2,7 +2,6 @@ package com.theundefined.eanalizer.domain
 
 import com.theundefined.eanalizer.domain.TestData.at
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -98,7 +97,7 @@ class TariffsTest {
     }
 
     @Test
-    fun legacyDefaultDetected() {
+    fun oldDefaultsAreNotTheUsersPrices() {
         val legacy =
             TariffTable.parseCsv(
                 """
@@ -113,8 +112,17 @@ class TariffsTest {
                 """
                     .trimIndent()
             )
-        assertTrue(TariffTable.isLegacyDefault(legacy))
-        assertFalse(TariffTable.isLegacyDefault(table))
+        assertEquals(TariffTable.EMPTY, legacy.withoutOldDefaults())
+        assertEquals(TariffTable.EMPTY, table.withoutOldDefaults())
+        // Any change is the user's, and concerns only its tariff; the order of rows is no change.
+        val changed =
+            TariffTable(
+                table.zones.reversed().map {
+                    if (it.tariff == "G12") it.copy(distFee = 50.0) else it
+                }
+            )
+        assertEquals(listOf("G12"), changed.withoutOldDefaults().tariffNames)
+        assertEquals(4, changed.withoutOldDefaults().zones.size)
     }
 
     @Test

@@ -41,8 +41,6 @@ class BillingTimelineTest {
         return { sim, fee ->
             NetBilling.settle(
                 sim,
-                table,
-                "G12w",
                 emptyMap(),
                 prices,
                 fixedFee = fee,
@@ -54,7 +52,7 @@ class BillingTimelineTest {
     @Test
     fun lastPointMatchesToDateWithoutSettlement() {
         val b = Billing.toDate(records, from, to, table, "G12w")!!
-        val t = Billing.timeline(b.result.simulation, from, to, table, "G12w")
+        val t = Billing.timeline(b, table)
         assertEquals(b.days, t.size)
         assertEquals(b.total, t.last().cost, eps)
         assertNull(t.last().credit)
@@ -65,7 +63,7 @@ class BillingTimelineTest {
     @Test
     fun lastPointMatchesToDateWithNetMetering() {
         val b = Billing.toDate(records, from, to, table, "G12w", 0.8)!!
-        val t = Billing.timeline(b.result.simulation, from, to, table, "G12w", 0.8)
+        val t = Billing.timeline(b, table, 0.8)
         assertEquals(b.days, t.size)
         assertEquals(b.total, t.last().cost, eps)
         assertEquals(b.result.unusedCredit!!, t.last().credit!!, eps)
@@ -81,7 +79,7 @@ class BillingTimelineTest {
     fun lastPointMatchesToDateWithNetBilling() {
         val settle = settler(from)
         val b = Billing.toDate(records, from, to, table, "G12w", settle = settle)!!
-        val t = Billing.timeline(b.result.simulation, from, to, table, "G12w", settle = settle)
+        val t = Billing.timeline(b, table, settle = settle)
         assertEquals(b.total, t.last().cost, eps)
         assertEquals(b.netBilling!!.depozytPozostaly, t.last().credit!!, eps)
         // Every 7th day plus the last one.
@@ -100,8 +98,7 @@ class BillingTimelineTest {
             )
         val recs = listOf(rec(at(2024, 6, 1, 10), 0.0, 5.0), rec(at(2024, 6, 4, 10), 2.0))
         val d1 = LocalDate.of(2024, 6, 1)
-        val sim = Analyzer.runFullAnalysis(recs, 0.0, g11, "G11", 1.0).simulation
-        val t = Billing.timeline(sim, d1, LocalDate.of(2024, 6, 4), g11, "G11", 1.0)
+        val t = Billing.timelineOf(recs, d1, LocalDate.of(2024, 6, 4), g11, "G11", 1.0)
         assertEquals(listOf(5.0, 5.0, 5.0, 3.0), t.map { it.credit })
         // Only the prorated fee (1 zł a day) until the import is covered by the credit.
         assertEquals(listOf(1.0, 2.0, 3.0, 4.0), t.map { it.cost })

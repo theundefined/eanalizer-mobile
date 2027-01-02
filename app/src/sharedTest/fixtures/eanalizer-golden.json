@@ -1,6 +1,1599 @@
 {
  "days": 457,
+ "eanalizerCommit": "ddccea5",
  "first": "2024-10-01 00:00:00",
+ "freeze": {
+  "days": 609,
+  "first": "2023-01-01 00:00:00",
+  "last": "2024-08-31 23:00:00",
+  "monthly": {
+   "2023-01": [
+    915.241,
+    11.733,
+    903.508,
+    0.0
+   ],
+   "2023-02": [
+    789.204,
+    15.635,
+    773.973,
+    0.404
+   ],
+   "2023-03": [
+    798.433,
+    30.643,
+    777.503,
+    9.713
+   ],
+   "2023-04": [
+    638.322,
+    69.444,
+    603.97,
+    35.092
+   ],
+   "2023-05": [
+    569.661,
+    118.311,
+    533.626,
+    82.276
+   ],
+   "2023-06": [
+    444.807,
+    185.106,
+    402.343,
+    142.642
+   ],
+   "2023-07": [
+    455.151,
+    190.705,
+    408.445,
+    143.999
+   ],
+   "2023-08": [
+    501.54,
+    168.443,
+    461.129,
+    128.032
+   ],
+   "2023-09": [
+    570.242,
+    101.175,
+    534.535,
+    65.468
+   ],
+   "2023-10": [
+    687.548,
+    62.401,
+    657.217,
+    32.07
+   ],
+   "2023-11": [
+    795.548,
+    23.024,
+    775.929,
+    3.405
+   ],
+   "2023-12": [
+    902.648,
+    14.959,
+    887.82,
+    0.131
+   ],
+   "2024-01": [
+    899.879,
+    10.437,
+    889.442,
+    0.0
+   ],
+   "2024-02": [
+    824.166,
+    14.703,
+    810.101,
+    0.638
+   ],
+   "2024-03": [
+    813.414,
+    29.909,
+    791.705,
+    8.2
+   ],
+   "2024-04": [
+    645.107,
+    76.944,
+    610.752,
+    42.589
+   ],
+   "2024-05": [
+    573.208,
+    125.294,
+    536.368,
+    88.454
+   ],
+   "2024-06": [
+    479.211,
+    164.925,
+    435.705,
+    121.419
+   ],
+   "2024-07": [
+    449.22,
+    168.735,
+    410.546,
+    130.061
+   ],
+   "2024-08": [
+    490.128,
+    165.002,
+    451.814,
+    126.688
+   ]
+  },
+  "records": 14614,
+  "surplusDays": 0,
+  "tariffs": {
+   "G11": {
+    "current": {
+     "fixedFees": 847.716,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "changes": [],
+       "from": "2023-01-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 13178.661564,
+     "zones": {
+      "stala": {
+       "cost": 12330.945564,
+       "oddanie": 1161.281,
+       "pobor": 12656.431,
+       "price": 0.974283
+      }
+     }
+    },
+    "disability": {
+     "fixedFees": 218.656452,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 4119.998,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 3600.0,
+       "to": "2023-12-31",
+       "within": 3600.0
+      },
+      {
+       "above": 2274.073,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1800.0,
+       "to": "2024-06-30",
+       "within": 1800.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 12868.257332,
+     "zones": {
+      "stala": {
+       "cost": 12649.60088,
+       "oddanie": 1161.281,
+       "pobor": 12656.431,
+       "price": 0.99946
+      }
+     }
+    },
+    "farmer": {
+     "fixedFees": 486.536023,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 3719.998,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 4000.0,
+       "to": "2023-12-31",
+       "within": 4000.0
+      },
+      {
+       "above": 2074.073,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 2000.0,
+       "to": "2024-06-30",
+       "within": 2000.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 12849.300902,
+     "zones": {
+      "stala": {
+       "cost": 12362.76488,
+       "oddanie": 1161.281,
+       "pobor": 12656.431,
+       "price": 0.976797
+      }
+     }
+    },
+    "later": {
+     "fixedFees": 304.788062,
+     "gridExport": 441.62,
+     "gridImport": 5913.948,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 3942.524,
+       "changes": [],
+       "earlier": 3777.474,
+       "from": "2023-06-15",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 0.0
+      },
+      {
+       "above": 471.424,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-03-10",
+       "within": 1500.0
+      }
+     ],
+     "savings": 238.534,
+     "totalCost": 6821.715552,
+     "zones": {
+      "stala": {
+       "cost": 6516.92749,
+       "oddanie": 441.62,
+       "pobor": 5913.948,
+       "price": 1.101959
+      }
+     }
+    },
+    "laterNetMetering": {
+     "fixedFees": 295.9963,
+     "gridExport": 441.62,
+     "gridImport": 5913.948,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 1956.999785,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-06-15",
+       "limit": 1750.0,
+       "to": "2023-12-31",
+       "within": 1750.0
+      },
+      {
+       "above": 1103.652215,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 750.0,
+       "to": "2024-03-10",
+       "within": 750.0
+      }
+     ],
+     "savings": 238.534,
+     "totalCost": 5885.962592,
+     "unusedCredit": 0,
+     "zones": {
+      "stala": {
+       "cost": 5589.966293,
+       "oddanie": 441.62,
+       "pobor": 5913.948,
+       "price": 1.005272
+      }
+     }
+    },
+    "laterNoHistory": {
+     "fixedFees": 285.780052,
+     "gridExport": 441.62,
+     "gridImport": 5913.948,
+     "notes": 1,
+     "periods": [
+      {
+       "above": 942.524,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-06-15",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 3000.0
+      },
+      {
+       "above": 471.424,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-03-10",
+       "within": 1500.0
+      }
+     ],
+     "savings": 238.534,
+     "totalCost": 5352.168542,
+     "zones": {
+      "stala": {
+       "cost": 5066.38849,
+       "oddanie": 441.62,
+       "pobor": 5913.948,
+       "price": 0.856685
+      }
+     }
+    },
+    "laterStorage": {
+     "fixedFees": 304.788062,
+     "gridExport": 75.217889,
+     "gridImport": 5584.1861,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 3614.2444,
+       "changes": [],
+       "earlier": 3618.0163,
+       "from": "2023-06-15",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 0.0
+      },
+      {
+       "above": 469.9417,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-03-10",
+       "within": 1500.0
+      }
+     ],
+     "savings": 568.2959,
+     "totalCost": 6417.64741,
+     "zones": {
+      "stala": {
+       "cost": 6112.859348,
+       "oddanie": 75.217889,
+       "pobor": 5584.1861,
+       "price": 1.094673
+      }
+     }
+    },
+    "netBilling_rce": {
+     "calkowity_koszt": 13288.637682,
+     "depozyt_pozostaly": 44.88641,
+     "energia_do_zaplaty": 8729.3731,
+     "koszt_dystrybucji": 3989.351249,
+     "koszt_energii": 9090.50363,
+     "pokryte_depozytem": 361.13053,
+     "przepadly_depozyt": 0.0,
+     "wartosc_depozytu": 406.01694,
+     "zwrot_nadplaty": 0.0
+    },
+    "netBilling_rcem": {
+     "calkowity_koszt": 13277.763562,
+     "depozyt_pozostaly": 63.344,
+     "energia_do_zaplaty": 8718.49898,
+     "koszt_dystrybucji": 3989.351249,
+     "koszt_energii": 9090.50363,
+     "pokryte_depozytem": 372.00465,
+     "przepadly_depozyt": 0.0,
+     "wartosc_depozytu": 435.34865,
+     "zwrot_nadplaty": 0.0
+    },
+    "netMetering07": {
+     "fixedFees": 564.544235,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 4224.158304,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 3000.0
+      },
+      {
+       "above": 2312.403616,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-06-30",
+       "within": 1500.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 12666.135088,
+     "unusedCredit": 0,
+     "zones": {
+      "stala": {
+       "cost": 12101.590853,
+       "oddanie": 1161.281,
+       "pobor": 12656.431,
+       "price": 1.021789
+      }
+     }
+    },
+    "netMetering08": {
+     "fixedFees": 564.312564,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 4153.324062,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 3000.0
+      },
+      {
+       "above": 2275.022276,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-06-30",
+       "within": 1500.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 12526.151413,
+     "unusedCredit": 0,
+     "zones": {
+      "stala": {
+       "cost": 11961.838849,
+       "oddanie": 1161.281,
+       "pobor": 12656.431,
+       "price": 1.01999
+      }
+     }
+    },
+    "optimalCapacity": 37.103,
+    "plain": {
+     "fixedFees": 569.913332,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 4719.998,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 3000.0
+      },
+      {
+       "above": 2574.073,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-06-30",
+       "within": 1500.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 13649.768212,
+     "zones": {
+      "stala": {
+       "cost": 13079.85488,
+       "oddanie": 1161.281,
+       "pobor": 12656.431,
+       "price": 1.033455
+      }
+     }
+    },
+    "storage10": {
+     "fixedFees": 569.700952,
+     "gridExport": 0.0,
+     "gridImport": 11611.2781,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 4141.0892,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 3000.0
+      },
+      {
+       "above": 2338.903,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-06-30",
+       "within": 1500.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 1631.3999,
+     "totalCost": 12430.607999,
+     "zones": {
+      "stala": {
+       "cost": 11860.907047,
+       "oddanie": 0.0,
+       "pobor": 11611.2781,
+       "price": 1.021499
+      }
+     }
+    }
+   },
+   "G12": {
+    "current": {
+     "fixedFees": 949.806,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "changes": [],
+       "from": "2023-01-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 13551.203068,
+     "zones": {
+      "dzienna": {
+       "cost": 10955.676258,
+       "oddanie": 831.165,
+       "pobor": 9849.667,
+       "price": 1.112289
+      },
+      "nocna": {
+       "cost": 1645.720811,
+       "oddanie": 330.116,
+       "pobor": 2806.764,
+       "price": 0.586341
+      }
+     }
+    },
+    "disability": {
+     "fixedFees": 263.46317,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 4119.998,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 3600.0,
+       "to": "2023-12-31",
+       "within": 3600.0
+      },
+      {
+       "above": 2274.073,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1800.0,
+       "to": "2024-06-30",
+       "within": 1800.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 12898.751861,
+     "zones": {
+      "dzienna": {
+       "cost": 10743.832039,
+       "oddanie": 831.165,
+       "pobor": 9849.667,
+       "price": 1.090781
+      },
+      "nocna": {
+       "cost": 1891.456653,
+       "oddanie": 330.116,
+       "pobor": 2806.764,
+       "price": 0.673892
+      }
+     }
+    },
+    "farmer": {
+     "fixedFees": 571.007661,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 3719.998,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 4000.0,
+       "to": "2023-12-31",
+       "within": 4000.0
+      },
+      {
+       "above": 2074.073,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 2000.0,
+       "to": "2024-06-30",
+       "within": 2000.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 12969.396648,
+     "zones": {
+      "dzienna": {
+       "cost": 10566.574058,
+       "oddanie": 831.165,
+       "pobor": 9849.667,
+       "price": 1.072785
+      },
+      "nocna": {
+       "cost": 1831.814929,
+       "oddanie": 330.116,
+       "pobor": 2806.764,
+       "price": 0.652643
+      }
+     }
+    },
+    "later": {
+     "fixedFees": 328.872734,
+     "gridExport": 441.62,
+     "gridImport": 5913.948,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 3942.524,
+       "changes": [],
+       "earlier": 3777.474,
+       "from": "2023-06-15",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 0.0
+      },
+      {
+       "above": 471.424,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-03-10",
+       "within": 1500.0
+      }
+     ],
+     "savings": 238.534,
+     "totalCost": 6824.377041,
+     "zones": {
+      "dzienna": {
+       "cost": 5389.527898,
+       "oddanie": 315.446,
+       "pobor": 4588.443,
+       "price": 1.174588
+      },
+      "nocna": {
+       "cost": 1105.976409,
+       "oddanie": 126.174,
+       "pobor": 1325.505,
+       "price": 0.834381
+      }
+     }
+    },
+    "laterNetMetering": {
+     "fixedFees": 317.535204,
+     "gridExport": 441.62,
+     "gridImport": 5913.948,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 1957.111385,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-06-15",
+       "limit": 1750.0,
+       "to": "2023-12-31",
+       "within": 1750.0
+      },
+      {
+       "above": 1103.540615,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 750.0,
+       "to": "2024-03-10",
+       "within": 750.0
+      }
+     ],
+     "savings": 238.534,
+     "totalCost": 5914.669224,
+     "unusedCredit": 0,
+     "zones": {
+      "dzienna": {
+       "cost": 4765.34095,
+       "oddanie": 315.446,
+       "pobor": 4588.443,
+       "price": 1.098996
+      },
+      "nocna": {
+       "cost": 831.793071,
+       "oddanie": 126.174,
+       "pobor": 1325.505,
+       "price": 0.679256
+      }
+     }
+    },
+    "laterNoHistory": {
+     "fixedFees": 304.360474,
+     "gridExport": 441.62,
+     "gridImport": 5913.948,
+     "notes": 1,
+     "periods": [
+      {
+       "above": 942.524,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-06-15",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 3000.0
+      },
+      {
+       "above": 471.424,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-03-10",
+       "within": 1500.0
+      }
+     ],
+     "savings": 238.534,
+     "totalCost": 5516.657705,
+     "zones": {
+      "dzienna": {
+       "cost": 4521.234577,
+       "oddanie": 315.446,
+       "pobor": 4588.443,
+       "price": 0.985353
+      },
+      "nocna": {
+       "cost": 691.062654,
+       "oddanie": 126.174,
+       "pobor": 1325.505,
+       "price": 0.521358
+      }
+     }
+    },
+    "laterStorage": {
+     "fixedFees": 328.872734,
+     "gridExport": 75.217889,
+     "gridImport": 5584.1861,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 3614.2444,
+       "changes": [],
+       "earlier": 3618.0163,
+       "from": "2023-06-15",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 0.0
+      },
+      {
+       "above": 469.9417,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-03-10",
+       "within": 1500.0
+      }
+     ],
+     "savings": 568.2959,
+     "totalCost": 6407.18357,
+     "zones": {
+      "dzienna": {
+       "cost": 4977.69495,
+       "oddanie": 36.371333,
+       "pobor": 4264.0604,
+       "price": 1.16736
+      },
+      "nocna": {
+       "cost": 1100.615885,
+       "oddanie": 38.846556,
+       "pobor": 1320.1257,
+       "price": 0.833721
+      }
+     }
+    },
+    "netBilling_rce": {
+     "calkowity_koszt": 13250.522689,
+     "depozyt_pozostaly": 44.88641,
+     "energia_do_zaplaty": 8770.437774,
+     "koszt_dystrybucji": 3863.97766,
+     "koszt_energii": 9131.568304,
+     "pokryte_depozytem": 361.13053,
+     "przepadly_depozyt": 0.0,
+     "wartosc_depozytu": 406.01694,
+     "zwrot_nadplaty": 0.0
+    },
+    "netBilling_rcem": {
+     "calkowity_koszt": 13239.648569,
+     "depozyt_pozostaly": 63.344,
+     "energia_do_zaplaty": 8759.563654,
+     "koszt_dystrybucji": 3863.97766,
+     "koszt_energii": 9131.568304,
+     "pokryte_depozytem": 372.00465,
+     "przepadly_depozyt": 0.0,
+     "wartosc_depozytu": 435.34865,
+     "zwrot_nadplaty": 0.0
+    },
+    "netMetering07": {
+     "fixedFees": 609.183048,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 4224.235129,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 3000.0
+      },
+      {
+       "above": 2312.179785,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-06-30",
+       "within": 1500.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 12675.459124,
+     "unusedCredit": 0,
+     "zones": {
+      "dzienna": {
+       "cost": 10263.73753,
+       "oddanie": 831.165,
+       "pobor": 9849.667,
+       "price": 1.107456
+      },
+      "nocna": {
+       "cost": 1802.538546,
+       "oddanie": 330.116,
+       "pobor": 2806.764,
+       "price": 0.699829
+      }
+     }
+    },
+    "netMetering08": {
+     "fixedFees": 608.884232,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 4153.411862,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 3000.0
+      },
+      {
+       "above": 2274.766468,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-06-30",
+       "within": 1500.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 12542.343895,
+     "unusedCredit": 0,
+     "zones": {
+      "dzienna": {
+       "cost": 10159.077965,
+       "oddanie": 831.165,
+       "pobor": 9849.667,
+       "price": 1.106083
+      },
+      "nocna": {
+       "cost": 1774.381698,
+       "oddanie": 330.116,
+       "pobor": 2806.764,
+       "price": 0.697842
+      }
+     }
+    },
+    "optimalCapacity": 27.96,
+    "plain": {
+     "fixedFees": 616.107254,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 4719.998,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 3000.0
+      },
+      {
+       "above": 2574.073,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-06-30",
+       "within": 1500.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 13611.653219,
+     "zones": {
+      "dzienna": {
+       "cost": 10998.623575,
+       "oddanie": 831.165,
+       "pobor": 9849.667,
+       "price": 1.116649
+      },
+      "nocna": {
+       "cost": 1996.922389,
+       "oddanie": 330.116,
+       "pobor": 2806.764,
+       "price": 0.711468
+      }
+     }
+    },
+    "storage10": {
+     "fixedFees": 615.833374,
+     "gridExport": 0.0,
+     "gridImport": 11611.2781,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 4141.0892,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 3000.0
+      },
+      {
+       "above": 2338.903,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-06-30",
+       "within": 1500.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 1631.3999,
+     "totalCost": 12364.754087,
+     "zones": {
+      "dzienna": {
+       "cost": 9803.738509,
+       "oddanie": 0.0,
+       "pobor": 8860.8479,
+       "price": 1.106411
+      },
+      "nocna": {
+       "cost": 1945.182203,
+       "oddanie": 0.0,
+       "pobor": 2750.4302,
+       "price": 0.707228
+      }
+     }
+    }
+   },
+   "G12w": {
+    "current": {
+     "fixedFees": 1236.888,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "changes": [],
+       "from": "2023-01-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 12196.619659,
+     "zones": {
+      "pozaszczytowa": {
+       "cost": 3998.182742,
+       "oddanie": 170.782,
+       "pobor": 6824.596,
+       "price": 0.585849
+      },
+      "szczytowa": {
+       "cost": 6961.548917,
+       "oddanie": 990.499,
+       "pobor": 5831.835,
+       "price": 1.193715
+      }
+     }
+    },
+    "disability": {
+     "fixedFees": 415.096604,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 4119.998,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 3600.0,
+       "to": "2023-12-31",
+       "within": 3600.0
+      },
+      {
+       "above": 2274.073,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1800.0,
+       "to": "2024-06-30",
+       "within": 1800.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 11581.656533,
+     "zones": {
+      "pozaszczytowa": {
+       "cost": 4639.167473,
+       "oddanie": 170.782,
+       "pobor": 6824.596,
+       "price": 0.679772
+      },
+      "szczytowa": {
+       "cost": 6527.392455,
+       "oddanie": 990.499,
+       "pobor": 5831.835,
+       "price": 1.119269
+      }
+     }
+    },
+    "farmer": {
+     "fixedFees": 787.443619,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 3719.998,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 4000.0,
+       "to": "2023-12-31",
+       "within": 4000.0
+      },
+      {
+       "above": 2074.073,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 2000.0,
+       "to": "2024-06-30",
+       "within": 2000.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 11712.514337,
+     "zones": {
+      "pozaszczytowa": {
+       "cost": 4472.881802,
+       "oddanie": 170.782,
+       "pobor": 6824.596,
+       "price": 0.655406
+      },
+      "szczytowa": {
+       "cost": 6452.188916,
+       "oddanie": 990.499,
+       "pobor": 5831.835,
+       "price": 1.106374
+      }
+     }
+    },
+    "later": {
+     "fixedFees": 410.361083,
+     "gridExport": 441.62,
+     "gridImport": 5913.948,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 3942.524,
+       "changes": [],
+       "earlier": 3777.474,
+       "from": "2023-06-15",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 0.0
+      },
+      {
+       "above": 471.424,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-03-10",
+       "within": 1500.0
+      }
+     ],
+     "savings": 238.534,
+     "totalCost": 6308.794901,
+     "zones": {
+      "pozaszczytowa": {
+       "cost": 2666.853333,
+       "oddanie": 74.488,
+       "pobor": 3184.648,
+       "price": 0.837409
+      },
+      "szczytowa": {
+       "cost": 3231.580486,
+       "oddanie": 367.132,
+       "pobor": 2729.3,
+       "price": 1.184033
+      }
+     }
+    },
+    "laterNetMetering": {
+     "fixedFees": 390.440796,
+     "gridExport": 441.62,
+     "gridImport": 5913.948,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 1960.212685,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-06-15",
+       "limit": 1750.0,
+       "to": "2023-12-31",
+       "within": 1750.0
+      },
+      {
+       "above": 1100.439315,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 750.0,
+       "to": "2024-03-10",
+       "within": 750.0
+      }
+     ],
+     "savings": 238.534,
+     "totalCost": 5275.777754,
+     "unusedCredit": 0,
+     "zones": {
+      "pozaszczytowa": {
+       "cost": 2125.942307,
+       "oddanie": 74.488,
+       "pobor": 3184.648,
+       "price": 0.680289
+      },
+      "szczytowa": {
+       "cost": 2759.394651,
+       "oddanie": 367.132,
+       "pobor": 2729.3,
+       "price": 1.132945
+      }
+     }
+    },
+    "laterNoHistory": {
+     "fixedFees": 367.281153,
+     "gridExport": 441.62,
+     "gridImport": 5913.948,
+     "notes": 1,
+     "periods": [
+      {
+       "above": 942.524,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-06-15",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 3000.0
+      },
+      {
+       "above": 471.424,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-03-10",
+       "within": 1500.0
+      }
+     ],
+     "savings": 238.534,
+     "totalCost": 4904.871005,
+     "zones": {
+      "pozaszczytowa": {
+       "cost": 1681.9918,
+       "oddanie": 74.488,
+       "pobor": 3184.648,
+       "price": 0.528156
+      },
+      "szczytowa": {
+       "cost": 2855.598053,
+       "oddanie": 367.132,
+       "pobor": 2729.3,
+       "price": 1.046275
+      }
+     }
+    },
+    "laterStorage": {
+     "fixedFees": 410.361083,
+     "gridExport": 75.217889,
+     "gridImport": 5584.1861,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 3614.2444,
+       "changes": [],
+       "earlier": 3618.0163,
+       "from": "2023-06-15",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 0.0
+      },
+      {
+       "above": 469.9417,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-03-10",
+       "within": 1500.0
+      }
+     ],
+     "savings": 568.2959,
+     "totalCost": 5910.957785,
+     "zones": {
+      "pozaszczytowa": {
+       "cost": 2598.903852,
+       "oddanie": 0.504444,
+       "pobor": 3116.9858,
+       "price": 0.833788
+      },
+      "szczytowa": {
+       "cost": 2901.69285,
+       "oddanie": 74.713444,
+       "pobor": 2467.2003,
+       "price": 1.176108
+      }
+     }
+    },
+    "netBilling_rce": {
+     "calkowity_koszt": 11948.030738,
+     "depozyt_pozostaly": 44.88641,
+     "energia_do_zaplaty": 8317.944936,
+     "koszt_dystrybucji": 2857.66561,
+     "koszt_energii": 8679.075466,
+     "pokryte_depozytem": 361.13053,
+     "przepadly_depozyt": 0.0,
+     "wartosc_depozytu": 406.01694,
+     "zwrot_nadplaty": 0.0
+    },
+    "netBilling_rcem": {
+     "calkowity_koszt": 11937.156618,
+     "depozyt_pozostaly": 63.344,
+     "energia_do_zaplaty": 8307.070816,
+     "koszt_dystrybucji": 2857.66561,
+     "koszt_energii": 8679.075466,
+     "pokryte_depozytem": 372.00465,
+     "przepadly_depozyt": 0.0,
+     "wartosc_depozytu": 435.34865,
+     "zwrot_nadplaty": 0.0
+    },
+    "netMetering07": {
+     "fixedFees": 760.248432,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 4225.012025,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 3000.0
+      },
+      {
+       "above": 2310.739764,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-06-30",
+       "within": 1500.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 11279.422728,
+     "unusedCredit": 0,
+     "zones": {
+      "pozaszczytowa": {
+       "cost": 4688.667975,
+       "oddanie": 170.782,
+       "pobor": 6824.596,
+       "price": 0.699274
+      },
+      "szczytowa": {
+       "cost": 5830.506321,
+       "oddanie": 990.499,
+       "pobor": 5831.835,
+       "price": 1.134674
+      }
+     }
+    },
+    "netMetering08": {
+     "fixedFees": 759.72284,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 4154.299743,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 3000.0
+      },
+      {
+       "above": 2273.120731,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-06-30",
+       "within": 1500.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 11136.455165,
+     "unusedCredit": 0,
+     "zones": {
+      "pozaszczytowa": {
+       "cost": 4663.679202,
+       "oddanie": 170.782,
+       "pobor": 6824.596,
+       "price": 0.697324
+      },
+      "szczytowa": {
+       "cost": 5713.053123,
+       "oddanie": 990.499,
+       "pobor": 5831.835,
+       "price": 1.133669
+      }
+     }
+    },
+    "optimalCapacity": 25.447,
+    "plain": {
+     "fixedFees": 772.420193,
+     "gridExport": 1161.281,
+     "gridImport": 12656.431,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 4719.998,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 3000.0
+      },
+      {
+       "above": 2574.073,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-06-30",
+       "within": 1500.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 586.247,
+     "totalCost": 12309.161268,
+     "zones": {
+      "pozaszczytowa": {
+       "cost": 4907.646673,
+       "oddanie": 170.782,
+       "pobor": 6824.596,
+       "price": 0.719112
+      },
+      "szczytowa": {
+       "cost": 6629.094402,
+       "oddanie": 990.499,
+       "pobor": 5831.835,
+       "price": 1.136708
+      }
+     }
+    },
+    "storage10": {
+     "fixedFees": 771.938853,
+     "gridExport": 0.0,
+     "gridImport": 11611.2781,
+     "notes": 0,
+     "periods": [
+      {
+       "above": 4141.0892,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2023-01-01",
+       "limit": 3000.0,
+       "to": "2023-12-31",
+       "within": 3000.0
+      },
+      {
+       "above": 2338.903,
+       "changes": [],
+       "earlier": 0.0,
+       "from": "2024-01-01",
+       "limit": 1500.0,
+       "to": "2024-06-30",
+       "within": 1500.0
+      },
+      {
+       "changes": [],
+       "from": "2024-07-01",
+       "to": "2024-08-31"
+      }
+     ],
+     "savings": 1631.3999,
+     "totalCost": 11128.175644,
+     "zones": {
+      "pozaszczytowa": {
+       "cost": 4668.808178,
+       "oddanie": 0.0,
+       "pobor": 6570.8761,
+       "price": 0.710531
+      },
+      "szczytowa": {
+       "cost": 5687.428613,
+       "oddanie": 0.0,
+       "pobor": 5040.402,
+       "price": 1.128368
+      }
+     }
+    }
+   }
+  },
+  "totals": {
+   "oddanie": 1161.281,
+   "oddanie_przed": 1747.528,
+   "pobor": 12656.431,
+   "pobor_przed": 13242.678
+  }
+ },
  "last": "2025-12-31 23:00:00",
  "monthly": {
   "2024-10": [
@@ -94,351 +1687,550 @@
    58.332
   ]
  },
+ "ratesSha256": "7acb61e76c90a5aeed5f075d4daec11d4ac2c6607a505c144d1411fa28a18775",
  "records": 10961,
  "surplusDays": 150,
  "tariffs": {
   "G11": {
    "netBilling_rce": {
-    "calkowity_koszt": 4829.482173,
+    "calkowity_koszt": 4526.889306,
     "depozyt_pozostaly": 25.957785,
-    "energia_do_zaplaty": 1955.993131,
-    "koszt_dystrybucji": 2221.466042,
-    "koszt_energii": 3827.993388,
+    "energia_do_zaplaty": 2009.800267,
+    "koszt_dystrybucji": 2188.236239,
+    "koszt_energii": 3881.800524,
     "pokryte_depozytem": 1872.000257,
     "przepadly_depozyt": 0.0,
     "wartosc_depozytu": 1897.958041,
     "zwrot_nadplaty": 0.0
    },
    "netBilling_rcem": {
-    "calkowity_koszt": 4917.497228,
+    "calkowity_koszt": 4614.904361,
     "depozyt_pozostaly": 17.93709,
-    "energia_do_zaplaty": 2044.008186,
-    "koszt_dystrybucji": 2221.466042,
-    "koszt_energii": 3827.993388,
+    "energia_do_zaplaty": 2097.815322,
+    "koszt_dystrybucji": 2188.236239,
+    "koszt_energii": 3881.800524,
     "pokryte_depozytem": 1783.985201,
     "przepadly_depozyt": 0.0,
     "wartosc_depozytu": 1801.922291,
     "zwrot_nadplaty": 0.0
    },
    "netMetering07": {
-    "fixedFees": 652.023,
+    "fixedFees": 328.8528,
     "gridExport": 4397.061,
     "gridImport": 6249.377,
+    "notes": 0,
+    "periods": [
+     {
+      "changes": [
+       "2025-01-01",
+       "2025-07-01"
+      ],
+      "from": "2024-10-01",
+      "to": "2025-12-31"
+     }
+    ],
     "savings": 565.959,
-    "totalCost": 3722.003117,
+    "totalCost": 3409.275503,
     "unusedCredit": 0,
     "zones": {
      "stala": {
-      "cost": 3069.980117,
+      "cost": 3080.422703,
       "oddanie": 4397.061,
-      "pobor": 6249.377
+      "pobor": 6249.377,
+      "price": 0.971303
      }
     }
    },
    "netMetering08": {
-    "fixedFees": 652.023,
+    "fixedFees": 328.8528,
     "gridExport": 4397.061,
     "gridImport": 6249.377,
+    "notes": 0,
+    "periods": [
+     {
+      "changes": [
+       "2025-01-01",
+       "2025-07-01"
+      ],
+      "from": "2024-10-01",
+      "to": "2025-12-31"
+     }
+    ],
     "savings": 565.959,
-    "totalCost": 3296.363215,
+    "totalCost": 2982.187781,
     "unusedCredit": 0,
     "zones": {
      "stala": {
-      "cost": 2644.340215,
+      "cost": 2653.334981,
       "oddanie": 4397.061,
-      "pobor": 6249.377
+      "pobor": 6249.377,
+      "price": 0.971303
      }
     }
    },
    "optimalCapacity": 30.575,
    "plain": {
-    "fixedFees": 652.023,
+    "fixedFees": 328.8528,
     "gridExport": 4397.061,
     "gridImport": 6249.377,
+    "notes": 0,
+    "periods": [
+     {
+      "changes": [
+       "2025-01-01",
+       "2025-07-01"
+      ],
+      "from": "2024-10-01",
+      "to": "2025-12-31"
+     }
+    ],
     "savings": 565.959,
-    "totalCost": 6701.48243,
+    "totalCost": 6398.889563,
     "zones": {
      "stala": {
-      "cost": 6049.45943,
+      "cost": 6070.036763,
       "oddanie": 4397.061,
-      "pobor": 6249.377
+      "pobor": 6249.377,
+      "price": 0.971303
      }
     }
    },
    "storage10": {
-    "fixedFees": 652.023,
+    "fixedFees": 328.8528,
     "gridExport": 1960.937222,
     "gridImport": 4056.8656,
+    "notes": 0,
+    "periods": [
+     {
+      "changes": [
+       "2025-01-01",
+       "2025-07-01"
+      ],
+      "from": "2024-10-01",
+      "to": "2025-12-31"
+     }
+    ],
     "savings": 2758.4704,
-    "totalCost": 4579.109469,
+    "totalCost": 4269.794583,
     "zones": {
      "stala": {
-      "cost": 3927.086469,
+      "cost": 3940.941783,
       "oddanie": 1960.937222,
-      "pobor": 4056.8656
+      "pobor": 4056.8656,
+      "price": 0.971425
      }
     }
    },
    "year2025": {
-    "fixedFees": 521.6184,
+    "fixedFees": 286.713,
     "gridExport": 3996.824,
     "gridImport": 4743.867,
+    "notes": 0,
+    "periods": [
+     {
+      "changes": [
+       "2025-07-01"
+      ],
+      "from": "2025-01-01",
+      "to": "2025-12-31"
+     }
+    ],
     "savings": 474.809,
-    "totalCost": 5113.729095,
+    "totalCost": 4891.660599,
     "zones": {
      "stala": {
-      "cost": 4592.110695,
+      "cost": 4604.947599,
       "oddanie": 3996.824,
-      "pobor": 4743.867
+      "pobor": 4743.867,
+      "price": 0.970716
      }
     }
    }
   },
   "G12": {
    "netBilling_rce": {
-    "calkowity_koszt": 4976.019147,
-    "depozyt_pozostaly": 25.957785,
-    "energia_do_zaplaty": 2144.412899,
-    "koszt_dystrybucji": 2140.100248,
-    "koszt_energii": 4016.413156,
-    "pokryte_depozytem": 1872.000257,
+    "calkowity_koszt": 4311.550068,
+    "depozyt_pozostaly": 28.469465,
+    "energia_do_zaplaty": 1836.760625,
+    "koszt_dystrybucji": 2107.376142,
+    "koszt_energii": 3706.249202,
+    "pokryte_depozytem": 1869.488576,
     "przepadly_depozyt": 0.0,
     "wartosc_depozytu": 1897.958041,
     "zwrot_nadplaty": 0.0
    },
    "netBilling_rcem": {
-    "calkowity_koszt": 5064.034202,
+    "calkowity_koszt": 4397.053442,
     "depozyt_pozostaly": 17.93709,
-    "energia_do_zaplaty": 2232.427954,
-    "koszt_dystrybucji": 2140.100248,
-    "koszt_energii": 4016.413156,
+    "energia_do_zaplaty": 1922.264,
+    "koszt_dystrybucji": 2107.376142,
+    "koszt_energii": 3706.249202,
     "pokryte_depozytem": 1783.985201,
     "przepadly_depozyt": 0.0,
     "wartosc_depozytu": 1801.922291,
     "zwrot_nadplaty": 0.0
    },
    "netMetering07": {
-    "fixedFees": 691.506,
+    "fixedFees": 367.4133,
     "gridExport": 4397.061,
     "gridImport": 6249.377,
+    "notes": 0,
+    "periods": [
+     {
+      "changes": [
+       "2025-01-01",
+       "2025-07-01",
+       "2025-10-01"
+      ],
+      "from": "2024-10-01",
+      "to": "2025-12-31"
+     }
+    ],
     "savings": 565.959,
-    "totalCost": 3906.632958,
+    "totalCost": 3378.576333,
     "unusedCredit": 0,
     "zones": {
      "dzienna": {
-      "cost": 2892.495514,
+      "cost": 2644.737622,
       "oddanie": 3139.828,
-      "pobor": 4813.118
+      "pobor": 4813.118,
+      "price": 1.01128
      },
      "nocna": {
-      "cost": 322.631443,
+      "cost": 366.42541,
       "oddanie": 1257.233,
-      "pobor": 1436.259
+      "pobor": 1436.259,
+      "price": 0.658806
      }
     }
    },
    "netMetering08": {
-    "fixedFees": 691.506,
+    "fixedFees": 367.4133,
     "gridExport": 4397.061,
     "gridImport": 6249.377,
+    "notes": 0,
+    "periods": [
+     {
+      "changes": [
+       "2025-01-01",
+       "2025-07-01",
+       "2025-10-01"
+      ],
+      "from": "2024-10-01",
+      "to": "2025-12-31"
+     }
+    ],
     "savings": 565.959,
-    "totalCost": 3486.434894,
+    "totalCost": 2978.224574,
     "unusedCredit": 0,
     "zones": {
      "dzienna": {
-      "cost": 2545.225514,
+      "cost": 2327.213177,
       "oddanie": 3139.828,
-      "pobor": 4813.118
+      "pobor": 4813.118,
+      "price": 1.01128
      },
      "nocna": {
-      "cost": 249.70338,
+      "cost": 283.598097,
       "oddanie": 1257.233,
-      "pobor": 1436.259
+      "pobor": 1436.259,
+      "price": 0.658806
      }
     }
    },
    "optimalCapacity": 19.624,
    "plain": {
-    "fixedFees": 691.506,
+    "fixedFees": 367.4133,
     "gridExport": 4397.061,
     "gridImport": 6249.377,
+    "notes": 0,
+    "periods": [
+     {
+      "changes": [
+       "2025-01-01",
+       "2025-07-01",
+       "2025-10-01"
+      ],
+      "from": "2024-10-01",
+      "to": "2025-12-31"
+     }
+    ],
     "savings": 565.959,
-    "totalCost": 6848.019404,
+    "totalCost": 6181.038644,
     "zones": {
      "dzienna": {
-      "cost": 5323.385518,
+      "cost": 4867.408744,
       "oddanie": 3139.828,
-      "pobor": 4813.118
+      "pobor": 4813.118,
+      "price": 1.01128
      },
      "nocna": {
-      "cost": 833.127886,
+      "cost": 946.2166,
       "oddanie": 1257.233,
-      "pobor": 1436.259
+      "pobor": 1436.259,
+      "price": 0.658806
      }
     }
    },
    "storage10": {
-    "fixedFees": 691.506,
+    "fixedFees": 367.4133,
     "gridExport": 1960.937222,
     "gridImport": 4056.8656,
+    "notes": 0,
+    "periods": [
+     {
+      "changes": [
+       "2025-01-01",
+       "2025-07-01",
+       "2025-10-01"
+      ],
+      "from": "2024-10-01",
+      "to": "2025-12-31"
+     }
+    ],
     "savings": 2758.4704,
-    "totalCost": 4624.690406,
+    "totalCost": 4098.234292,
     "zones": {
      "dzienna": {
-      "cost": 3322.42727,
+      "cost": 3038.36582,
       "oddanie": 1155.122556,
-      "pobor": 3003.9595
+      "pobor": 3003.9595,
+      "price": 1.011454
      },
      "nocna": {
-      "cost": 610.757136,
+      "cost": 692.455171,
       "oddanie": 805.814667,
-      "pobor": 1052.9061
+      "pobor": 1052.9061,
+      "price": 0.657661
      }
     }
    },
    "year2025": {
-    "fixedFees": 553.2048,
+    "fixedFees": 317.5614,
     "gridExport": 3996.824,
     "gridImport": 4743.867,
+    "notes": 0,
+    "periods": [
+     {
+      "changes": [
+       "2025-07-01",
+       "2025-10-01"
+      ],
+      "from": "2025-01-01",
+      "to": "2025-12-31"
+     }
+    ],
     "savings": 474.809,
-    "totalCost": 5218.441648,
+    "totalCost": 4720.02056,
     "zones": {
      "dzienna": {
-      "cost": 4023.838838,
+      "cost": 3676.138351,
       "oddanie": 2868.542,
-      "pobor": 3638.138
+      "pobor": 3638.138,
+      "price": 1.010445
      },
      "nocna": {
-      "cost": 641.39801,
+      "cost": 726.320808,
       "oddanie": 1128.282,
-      "pobor": 1105.729
+      "pobor": 1105.729,
+      "price": 0.656871
      }
     }
    }
   },
   "G12w": {
    "netBilling_rce": {
-    "calkowity_koszt": 4240.737396,
-    "depozyt_pozostaly": 26.628885,
-    "energia_do_zaplaty": 1820.472716,
-    "koszt_dystrybucji": 1594.81168,
-    "koszt_energii": 3691.801873,
-    "pokryte_depozytem": 1871.329157,
+    "calkowity_koszt": 3776.887434,
+    "depozyt_pozostaly": 116.33797,
+    "energia_do_zaplaty": 1719.029753,
+    "koszt_dystrybucji": 1560.00288,
+    "koszt_energii": 3500.649825,
+    "pokryte_depozytem": 1781.620072,
     "przepadly_depozyt": 0.0,
     "wartosc_depozytu": 1897.958041,
     "zwrot_nadplaty": 0.0
    },
    "netBilling_rcem": {
-    "calkowity_koszt": 4328.081351,
-    "depozyt_pozostaly": 17.93709,
-    "energia_do_zaplaty": 1907.816672,
-    "koszt_dystrybucji": 1594.81168,
-    "koszt_energii": 3691.801873,
-    "pokryte_depozytem": 1783.985201,
+    "calkowity_koszt": 3838.042671,
+    "depozyt_pozostaly": 81.457458,
+    "energia_do_zaplaty": 1780.184991,
+    "koszt_dystrybucji": 1560.00288,
+    "koszt_energii": 3500.649825,
+    "pokryte_depozytem": 1720.464834,
     "przepadly_depozyt": 0.0,
     "wartosc_depozytu": 1801.922291,
     "zwrot_nadplaty": 0.0
    },
    "netMetering07": {
-    "fixedFees": 825.453,
+    "fixedFees": 497.8548,
     "gridExport": 4397.061,
     "gridImport": 6249.377,
+    "notes": 0,
+    "periods": [
+     {
+      "changes": [
+       "2025-01-01",
+       "2025-07-01",
+       "2025-10-01"
+      ],
+      "from": "2024-10-01",
+      "to": "2025-12-31"
+     }
+    ],
     "savings": 565.959,
-    "totalCost": 2946.336003,
+    "totalCost": 2750.276458,
     "unusedCredit": 0,
     "zones": {
      "pozaszczytowa": {
-      "cost": 1568.452686,
+      "cost": 1786.41893,
       "oddanie": 1149.567,
-      "pobor": 3510.904
+      "pobor": 3510.904,
+      "price": 0.660119
      },
      "szczytowa": {
-      "cost": 552.430317,
+      "cost": 466.002728,
       "oddanie": 3247.494,
-      "pobor": 2738.473
+      "pobor": 2738.473,
+      "price": 1.001667
      }
     }
    },
    "netMetering08": {
-    "fixedFees": 825.453,
+    "fixedFees": 497.8548,
     "gridExport": 4397.061,
     "gridImport": 6249.377,
+    "notes": 0,
+    "periods": [
+     {
+      "changes": [
+       "2025-01-01",
+       "2025-07-01",
+       "2025-10-01"
+      ],
+      "from": "2024-10-01",
+      "to": "2025-12-31"
+     }
+    ],
     "savings": 565.959,
-    "totalCost": 2494.088782,
+    "totalCost": 2349.100595,
     "unusedCredit": 0,
     "zones": {
      "pozaszczytowa": {
-      "cost": 1501.826542,
+      "cost": 1710.53382,
       "oddanie": 1149.567,
-      "pobor": 3510.904
+      "pobor": 3510.904,
+      "price": 0.660119
      },
      "szczytowa": {
-      "cost": 166.80924,
+      "cost": 140.711975,
       "oddanie": 3247.494,
-      "pobor": 2738.473
+      "pobor": 2738.473,
+      "price": 1.001667
      }
     }
    },
    "optimalCapacity": 18.24,
    "plain": {
-    "fixedFees": 825.453,
+    "fixedFees": 497.8548,
     "gridExport": 4397.061,
     "gridImport": 6249.377,
+    "notes": 0,
+    "periods": [
+     {
+      "changes": [
+       "2025-01-01",
+       "2025-07-01",
+       "2025-10-01"
+      ],
+      "from": "2024-10-01",
+      "to": "2025-12-31"
+     }
+    ],
     "savings": 565.959,
-    "totalCost": 6112.066553,
+    "totalCost": 5558.507505,
     "zones": {
      "pozaszczytowa": {
-      "cost": 2034.835697,
+      "cost": 2317.614705,
       "oddanie": 1149.567,
-      "pobor": 3510.904
+      "pobor": 3510.904,
+      "price": 0.660119
      },
      "szczytowa": {
-      "cost": 3251.777856,
+      "cost": 2743.038001,
       "oddanie": 3247.494,
-      "pobor": 2738.473
+      "pobor": 2738.473,
+      "price": 1.001667
      }
     }
    },
    "storage10": {
-    "fixedFees": 825.453,
+    "fixedFees": 497.8548,
     "gridExport": 1960.937222,
     "gridImport": 4056.8656,
+    "notes": 0,
+    "periods": [
+     {
+      "changes": [
+       "2025-01-01",
+       "2025-07-01",
+       "2025-10-01"
+      ],
+      "from": "2024-10-01",
+      "to": "2025-12-31"
+     }
+    ],
     "savings": 2758.4704,
-    "totalCost": 4125.895812,
+    "totalCost": 3706.578574,
     "zones": {
      "pozaszczytowa": {
-      "cost": 1446.25581,
+      "cost": 1644.409552,
       "oddanie": 539.801556,
-      "pobor": 2495.3687
+      "pobor": 2495.3687,
+      "price": 0.658985
      },
      "szczytowa": {
-      "cost": 1854.187002,
+      "cost": 1564.314221,
       "oddanie": 1421.135667,
-      "pobor": 1561.4969
+      "pobor": 1561.4969,
+      "price": 1.001804
      }
     }
    },
    "year2025": {
-    "fixedFees": 660.3624,
+    "fixedFees": 421.9146,
     "gridExport": 3996.824,
     "gridImport": 4743.867,
+    "notes": 0,
+    "periods": [
+     {
+      "changes": [
+       "2025-07-01",
+       "2025-10-01"
+      ],
+      "from": "2025-01-01",
+      "to": "2025-12-31"
+     }
+    ],
     "savings": 474.809,
-    "totalCost": 4680.360844,
+    "totalCost": 4260.092755,
     "zones": {
      "pozaszczytowa": {
-      "cost": 1537.996489,
+      "cost": 1745.933292,
       "oddanie": 1080.42,
-      "pobor": 2653.658
+      "pobor": 2653.658,
+      "price": 0.657935
      },
      "szczytowa": {
-      "cost": 2482.001955,
+      "cost": 2092.244864,
       "oddanie": 2916.404,
-      "pobor": 2090.209
+      "pobor": 2090.209,
+      "price": 1.000974
      }
     }
    }
   }
  },
+ "today": "2026-11-15",
  "totals": {
   "oddanie": 4397.061,
   "oddanie_przed": 4963.02,

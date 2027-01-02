@@ -160,8 +160,10 @@ class CostsTest {
                 "G12,noc,all,22,6,0.4,0.1,20.0\n"
         )
 
+    private val fees = FixedFees(table.fixedFee("G12"))
+
     private fun row(ts: java.time.LocalDateTime, p: Double, o: Double = 0.0) =
-        SimulationRow(ts, p, o, 0.0, 0.0, 0.0)
+        TestData.row(ts, p, o, table, "G12")
 
     @Test
     fun storageScenariosAnnualised() {
@@ -211,8 +213,7 @@ class CostsTest {
                         row(at(2024, 5, 1, 23), 5.0),
                         row(at(2024, 5, 2, 12), 2.0),
                     ),
-                    table,
-                    "G12",
+                    fees,
                 )
                 .single()
         assertEquals(listOf("szczyt", "noc"), b.lines.map { it.zone })
@@ -229,12 +230,10 @@ class CostsTest {
         val nb =
             NetBilling.settle(
                 sim,
-                table,
-                "G12",
                 emptyMap(),
                 mapOf(YearMonth.of(2024, 5) to 0.3),
             )!!
-        val bills = Bills.monthly(sim, table, "G12", nb)
+        val bills = Bills.monthly(sim, fees, nb)
         assertEquals(0.0, bills[0].coveredByDeposit!!, eps)
         assertEquals(8.0, bills[1].coveredByDeposit!!, eps)
         assertEquals(4.0 + 20.0, bills[1].total, eps)
@@ -253,8 +252,6 @@ class CostsTest {
         val r =
             DynamicTariff.cost(
                 listOf(row(ts1, 10.0), row(ts2, 5.0)),
-                table,
-                "G12",
                 mapOf(ts1 to 0.2),
                 marginNet = 0.1,
                 fixedFees = 20.0,
@@ -274,8 +271,6 @@ class CostsTest {
         val r =
             DynamicTariff.cost(
                 listOf(row(ts1, 0.0, 100.0), row(ts2, 10.0)),
-                table,
-                "G12",
                 mapOf(ts1 to 0.3, ts2 to 0.2),
                 marginNet = 0.1,
                 fixedFees = 0.0,

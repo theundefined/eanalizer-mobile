@@ -14,7 +14,7 @@ class NetBillingTest {
         TariffTable.parseCsv("${TariffTable.HEADER}\nG11,stala,all,0,24,0.5,0.3,10.0\n")
 
     private fun sim(vararg rows: Triple<LocalDateTime, Double, Double>) =
-        rows.map { (ts, p, o) -> SimulationRow(ts, p, o, 0.0, 0.0, 0.0) }
+        rows.map { (ts, p, o) -> TestData.row(ts, p, o, table, "G11") }
 
     private fun ym(y: Int, m: Int) = YearMonth.of(y, m)
 
@@ -24,7 +24,7 @@ class NetBillingTest {
         rcem: Map<YearMonth, Double> = emptyMap(),
         valuation: NetBillingValuation = NetBillingValuation.RCEM,
         fixedFee: Double = 0.0,
-    ) = NetBilling.settle(rows, table, "G11", rce, rcem, valuation, fixedFee)!!
+    ) = NetBilling.settle(rows, rce, rcem, valuation, fixedFee)!!
 
     private fun NetBillingResult.month(y: Int, m: Int) = months.first { it.month == ym(y, m) }
 
@@ -170,7 +170,7 @@ class NetBillingTest {
 
     @Test
     fun emptySimulation() {
-        assertNull(NetBilling.settle(emptyList(), table, "G11", emptyMap(), emptyMap()))
+        assertNull(NetBilling.settle(emptyList(), emptyMap(), emptyMap()))
     }
 
     @Test
@@ -184,8 +184,6 @@ class NetBillingTest {
         val s =
             NetBilling.settle(
                 a.simulation,
-                table,
-                "G11",
                 emptyMap(),
                 mapOf(ym(2025, 5) to 0.1, ym(2025, 6) to 0.1),
                 fixedFee = a.fixedFees,
@@ -262,8 +260,6 @@ class NetBillingTest {
         val s =
             NetBilling.settle(
                 sim(Triple(at(2024, 6, 10, 20), 20.0, 0.0)),
-                table,
-                "G11",
                 emptyMap(),
                 mapOf(ym(2024, 5) to 0.3, ym(2024, 6) to 0.3),
                 history = history,
@@ -284,8 +280,6 @@ class NetBillingTest {
         val s =
             NetBilling.settle(
                 sim(Triple(at(2024, 6, 10, 20), 20.0, 0.0)),
-                table,
-                "G11",
                 emptyMap(),
                 mapOf(ym(2024, 6) to 0.3),
                 history = sim(Triple(at(2024, 6, 1, 12), 0.0, 100.0)),
@@ -300,8 +294,6 @@ class NetBillingTest {
         val s =
             NetBilling.settle(
                 sim(Triple(at(2024, 6, 10, 20), 20.0, 0.0)),
-                table,
-                "G11",
                 emptyMap(),
                 mapOf(ym(2023, 5) to 0.3),
                 history = sim(Triple(at(2023, 5, 10, 12), 0.0, 100.0)),
