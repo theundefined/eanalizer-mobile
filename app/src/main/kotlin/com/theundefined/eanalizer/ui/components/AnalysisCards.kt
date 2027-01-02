@@ -4,6 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -183,7 +185,7 @@ fun SummaryCard(state: UiState, onRetryPrices: () -> Unit, onOpenStorage: () -> 
                 stringResource(R.string.zone_cost),
             ),
             header = true,
-            weights = listOf(1.4f, 0.8f, 1f, 1f, 1f),
+            weights = listOf(1.3f, 0.7f, 1.1f, 1f, 1.1f),
         )
         r.zones.forEach { z ->
             TableRow(
@@ -194,7 +196,7 @@ fun SummaryCard(state: UiState, onRetryPrices: () -> Unit, onOpenStorage: () -> 
                     kwh(z.oddanieDoSieci),
                     zl(z.kosztPoboru),
                 ),
-                weights = listOf(1.4f, 0.8f, 1f, 1f, 1f),
+                weights = listOf(1.3f, 0.7f, 1.1f, 1f, 1.1f),
             )
         }
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
@@ -322,17 +324,17 @@ private fun DateRangeDialog(
     }
 }
 
+/** Chips to choose one of [items]: scrolled horizontally or, with [wrap], in several lines. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun <T> ChipRow(
     items: List<T>,
     selected: T?,
     label: @Composable (T) -> String,
+    wrap: Boolean = false,
     onSelect: (T) -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
+    val chips: @Composable () -> Unit = {
         items.forEach { item ->
             FilterChip(
                 selected = item == selected,
@@ -341,6 +343,15 @@ internal fun <T> ChipRow(
             )
         }
     }
+    val spacing = Arrangement.spacedBy(6.dp)
+    if (wrap) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = spacing) { chips() }
+    else
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = spacing,
+        ) {
+            chips()
+        }
 }
 
 @Composable

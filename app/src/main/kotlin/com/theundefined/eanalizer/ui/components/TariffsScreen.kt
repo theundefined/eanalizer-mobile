@@ -47,16 +47,15 @@ import com.theundefined.eanalizer.ui.EanalizerViewModel
 import com.theundefined.eanalizer.ui.UiState
 import com.theundefined.eanalizer.ui.num
 import com.theundefined.eanalizer.ui.parseDecimal
-import java.time.LocalDate
 
 @Composable
 fun TariffsScreen(state: UiState, viewModel: EanalizerViewModel, onBack: () -> Unit) {
     val zones = state.tariffs.zones
     // index into zones, -1 = new zone, null = closed
     var editing by remember { mutableStateOf<Int?>(null) }
-    val today = remember { LocalDate.now() }
+    val today = state.today
     val builtIn =
-        remember(state.prefs.household) {
+        remember(state.prefs.household, today) {
             // The screen shows the rates of each period, whatever prices the analysis uses.
             EneaTariffs(state.prefs.household.copy(prices = PriceMode.HISTORICAL), today)
         }
@@ -123,6 +122,7 @@ fun TariffsScreen(state: UiState, viewModel: EanalizerViewModel, onBack: () -> U
                                 }
                             }
                         }
+                    UnpricedHours(state.tariffs, name)
                     if (builtIn.tariffNames.any { it.equals(name, ignoreCase = true) })
                         TextButton(
                             onClick = {
@@ -202,13 +202,33 @@ fun TariffsScreen(state: UiState, viewModel: EanalizerViewModel, onBack: () -> U
             initial = zones.getOrNull(idx),
             onDismiss = { editing = null },
             onSave = { z ->
-                val updated = zones.toMutableList()
-                if (idx in zones.indices) updated[idx] = z else updated += z
-                viewModel.saveTariffs(TariffTable(updated))
+                viewModel.saveTariffRow(idx, z)
                 editing = null
             },
         )
     }
+}
+
+/** Warning about hours without a price in the own table of [tariff]. */
+@Composable
+private fun UnpricedHours(table: TariffTable, tariff: String) {
+    fun missing(weekend: Boolean) =
+        zoneHours(
+            table.hourlyZones(tariff, weekend).map {
+                if (it == null) ZonePrice("-", 0.0, 0.0) else null
+            },
+            "-",
+        )
+    val parts =
+        listOf(R.string.day_weekday to missing(false), R.string.day_weekend to missing(true))
+            .filter { it.second.isNotEmpty() }
+            .map { (day, hours) -> stringResource(day) + " " + hours }
+    if (parts.isNotEmpty())
+        Text(
+            stringResource(R.string.tariff_unpriced, parts.joinToString("; ")),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall,
+        )
 }
 
 /** Zones with hours ([hours]: of a workday and a day off) and gross prices, and the fixed fee. */

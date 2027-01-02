@@ -12,6 +12,7 @@ import com.theundefined.eanalizer.domain.PriceInfo
 import com.theundefined.eanalizer.domain.PriceKind
 import com.theundefined.eanalizer.domain.PriceMode
 import com.theundefined.eanalizer.domain.PriceNote
+import com.theundefined.eanalizer.ui.kwh
 import com.theundefined.eanalizer.ui.num
 import java.time.LocalDate
 
@@ -65,6 +66,13 @@ fun PriceInfoRows(info: PriceInfo, today: LocalDate) {
             )
         }
     }
+    if (info.growingLimit) MutedText(stringResource(R.string.prices_growing_limit))
+    PriceNotes(info)
+}
+
+/** Warnings about the prices of a result. */
+@Composable
+fun PriceNotes(info: PriceInfo) {
     info.notes.forEach { note ->
         Text(
             when (note) {
@@ -80,6 +88,13 @@ fun PriceInfoRows(info: PriceInfo, today: LocalDate) {
                         note.limitStart.toString(),
                         note.hours,
                         note.firstKnown.toString(),
+                    )
+                is PriceNote.Unpriced ->
+                    stringResource(
+                        R.string.prices_note_unpriced,
+                        note.tariff,
+                        note.hours,
+                        kwh(note.kwh),
                     )
             },
             color = MaterialTheme.colorScheme.error,
@@ -133,6 +148,7 @@ fun HouseholdSettings(household: Household, onChange: ((Household) -> Household)
                 }
             )
         },
+        wrap = true,
     ) { v ->
         onChange { it.copy(annualUse = v) }
     }
@@ -153,6 +169,7 @@ fun HouseholdSettings(household: Household, onChange: ((Household) -> Household)
                 }
             )
         },
+        wrap = true,
     ) { v ->
         onChange { it.copy(freezeLimit = v) }
     }

@@ -205,6 +205,13 @@
     <string name="prices_note_after">Brak stawek po %1$s — użyto ostatnich znanych.</string>
     <string name="prices_note_provisional">Ceny energii od %1$s są prowizoryczne (taryfa jeszcze niezatwierdzona, przyjęto poprzednią).</string>
     <string name="prices_note_missing">Limit mrożenia od %1$s: w danych brakuje %2$d godzin (pierwsza znana: %3$s). Ich zużycie nie pomniejszyło limitu, więc koszt może być zaniżony.</string>
+    <string name="prices_note_unpriced">Własne ceny %1$s nie obejmują %2$d godzin (pobór %3$s), policzonych za 0 zł — koszt jest zaniżony. Uzupełnij strefy na ekranie Taryfy.</string>
+    <string name="tariff_unpriced">Brak ceny w godzinach: %1$s. Pobór w tym czasie liczony jest za 0 zł, więc koszt jest zaniżony.</string>
+    <string name="prices_growing_limit">Limit rośnie z każdym miesiącem okresu, więc koszt dłuższego okresu może być niższy.</string>
+    <string name="billing_chart_growing_limit">W latach mrożenia cen limit kWh rośnie z każdym miesiącem okresu. Gdy jest przekroczony, koszt może spaść 1. dnia miesiąca.</string>
+    <string name="prices_notice_title">Dlaczego kwoty się zmieniły?</string>
+    <string name="prices_notice_text">Koszty liczone są teraz po cenach Enei z danego czasu, z mrożeniem cen, a nie po jednej stałej tabeli. Własne ceny działają jak dotąd. Liczbę faz, roczne zużycie i limit mrożenia ustawisz w Ustawieniach.</string>
+    <string name="prices_notice_dismiss">Rozumiem</string>
 
     <!-- Household settings -->
     <string name="household_title">Gospodarstwo domowe</string>

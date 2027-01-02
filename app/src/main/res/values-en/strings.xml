@@ -203,6 +203,13 @@
     <string name="prices_note_after">No rates after %1$s — the latest known ones were used.</string>
     <string name="prices_note_provisional">Energy prices from %1$s are provisional (the tariff is not approved yet, the previous one is used).</string>
     <string name="prices_note_missing">Price-freeze limit from %1$s: %2$d hours are missing in the data (first known: %3$s). Their consumption did not use up the limit, so the cost may be too low.</string>
+    <string name="prices_note_unpriced">Your own %1$s prices leave out %2$d hours (%3$s drawn), counted as 0 zł, so the cost is too low. Add the missing zones on the Tariffs screen.</string>
+    <string name="tariff_unpriced">No price for hours: %1$s. Energy drawn then counts as 0 zł, so the cost is too low.</string>
+    <string name="prices_growing_limit">The limit grows with every month of the period, so a longer period may cost less.</string>
+    <string name="billing_chart_growing_limit">In the price-freeze years the kWh limit grows with every month of the period. When it is exceeded, the cost may drop on the 1st day of a month.</string>
+    <string name="prices_notice_title">Why have the amounts changed?</string>
+    <string name="prices_notice_text">Costs now use the Enea prices in force at the time, with the price freeze, instead of one constant table. Your own prices work as before. Set the number of phases, annual use and freeze limit in Settings.</string>
+    <string name="prices_notice_dismiss">Got it</string>
 
     <!-- Household settings -->
     <string name="household_title">Household</string>

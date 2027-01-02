@@ -240,7 +240,10 @@ fun ExtraLoadScreen(state: UiState, viewModel: EanalizerViewModel, onBack: () ->
         val days = java.time.temporal.ChronoUnit.DAYS.between(a.from, a.to).toInt() + 1
         val scale = 365.0 / days
         val current = s.rows.firstOrNull { it.tariff == a.inputs.tariff }
-        val cheapestBefore = s.rows.minByOrNull { it.before }
+        val cheapestBefore =
+            s.rows
+                .filterNot { a.inputs.currentTariffs.isIncomplete(it.tariff) }
+                .minByOrNull { it.before }
         val cheapestAfter = s.rows.firstOrNull()
         item {
             SectionCard(title = stringResource(R.string.extraload_result)) {

@@ -114,7 +114,10 @@ fun ValueRow(label: String, value: String, emphasized: Boolean = false) {
 /** Simple table row with weighted cells; the first cell is left-aligned, the rest right. */
 @Composable
 fun TableRow(cells: List<String>, header: Boolean = false, weights: List<Float>? = null) {
-    Row(modifier = Modifier.fillMaxWidth()) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
         cells.forEachIndexed { i, c ->
             Text(
                 c,

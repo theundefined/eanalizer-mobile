@@ -11,23 +11,32 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.theundefined.eanalizer.ui.EanalizerViewModel
 import com.theundefined.eanalizer.ui.num
 import com.theundefined.eanalizer.ui.zl
 import java.io.File
+import java.time.LocalDate
 import java.util.Locale
 import org.json.JSONObject
 import org.junit.After
@@ -127,6 +136,8 @@ class LocalFilesAppTest {
     private fun prepare(
         prefs: String? = null,
         files: List<String> = listOf("enea/2024.csv", "enea/2025.csv"),
+        tariffs: String? = null,
+        updated: Boolean = false,
     ) {
         val data = File(app.filesDir, "enea").apply { deleteRecursively() }
         File(app.filesDir, "prices").deleteRecursively()
@@ -140,7 +151,12 @@ class LocalFilesAppTest {
             .edit()
             .clear()
             .putBoolean("local_only", true)
-            .apply { if (prefs != null) putString("analysis_prefs", prefs) }
+            .apply {
+                if (prefs != null) putString("analysis_prefs", prefs)
+                if (tariffs != null) putString("tariffs_csv", tariffs)
+                // Not set after an update from a version without the built-in tariffs.
+                if (!updated) putBoolean("prices_notice", false)
+            }
             .commit()
         // Polish UI (the app's main language) whatever the emulator's language; amounts are
         // formatted with the default locale.
@@ -282,6 +298,95 @@ class LocalFilesAppTest {
         nodes(str(R.string.tariff_use_builtin)).onFirst().performClick()
         compose.waitForIdle()
         nodes(str(R.string.tariff_use_builtin)).assertCountEquals(0)
+    }
+
+    @Test
+    fun updateExplainsTheChangedAmountsOnce() {
+        prepare(updated = true)
+        waitFor(str(R.string.prices_notice_title))
+        screenshot("notice")
+        nodes(str(R.string.prices_notice_dismiss)).onFirst().performClick()
+        compose.waitForIdle()
+        nodes(str(R.string.prices_notice_title)).assertCountEquals(0)
+        scenario?.close()
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        waitFor(zl(cost2025("G11")))
+        scrollTo(str(R.string.data_range, "2024-10-01", "2025-12-31"))
+        nodes(str(R.string.prices_notice_title)).assertCountEquals(0)
+    }
+
+    @Test
+    fun todaysPricesFollowTheDate() {
+        prepare()
+        waitFor(zl(cost2025("G11")))
+        scenario!!.onActivity {
+            ViewModelProvider(it)[EanalizerViewModel::class.java].refreshToday(
+                LocalDate.of(2026, 11, 15)
+            )
+        }
+        open(R.string.screen_storage)
+        waitFor(str(R.string.prices_current, "2026-11-15"))
+    }
+
+    @Test
+    fun ownTariffWithMissingHoursIsNotTheCheapest() {
+        prepare(
+            tariffs =
+                "tariff,zone_name,day_type,start_hour,end_hour,energy_price,dist_price,dist_fee\n" +
+                    "G12,nocna,all,22,6,0.41,0.17,46\n"
+        )
+        waitFor(zl(cost2025("G11")))
+        open(R.string.screen_compare)
+        waitFor(str(R.string.prices_note_unpriced, "G12", 0, "").substringBefore(" 0 "))
+        screenshot("compare")
+        // G12w heads the list as the cheapest one, although G12 without some hours costs less.
+        list().performScrollToIndex(0)
+        compose
+            .onAllNodes(hasText("G11") or hasText("G12") or hasText("G12w"))
+            .onFirst()
+            .assertTextEquals("G12w")
+        waitFor(str(R.string.cheapest))
+    }
+
+    @Test
+    fun firstOwnRowKeepsTheRestOfTheTariff() {
+        prepare()
+        waitFor(zl(cost2025("G11")))
+        compose.onAllNodesWithContentDescription(str(R.string.settings)).onFirst().performClick()
+        waitFor(str(R.string.screen_tariffs))
+        open(R.string.screen_tariffs)
+        compose.onAllNodesWithContentDescription(str(R.string.add)).onFirst().performClick()
+        fun type(label: Int, text: String) =
+            compose
+                .onNode(hasSetTextAction() and hasText(str(label)))
+                .performScrollTo()
+                .performTextReplacement(text)
+        type(R.string.tariff_name, "G12")
+        type(R.string.zone_name, "nocna")
+        type(R.string.hour_from, "22")
+        type(R.string.hour_to, "6")
+        type(R.string.energy_price, "0.3")
+        type(R.string.dist_price, "0.1")
+        type(R.string.dist_fee, "40")
+        compose.onNodeWithText(str(R.string.save)).performClick()
+        waitFor(str(R.string.tariff_own_title, "G12"))
+        waitFor(str(R.string.zone_hours, "dzienna", 15, 22))
+        nodes(str(R.string.tariff_unpriced, "").substringBefore(":")).assertCountEquals(0)
+        screenshot("tariffs-own-row")
+    }
+
+    @Test
+    fun growingLimitIsExplainedOnTheTimeline() {
+        prepare(
+            """{"mode":"NET_METERING","period":"ALL","billingDate":"2023-02-10"}""",
+            files = listOf("enea-freeze/2023.csv", "enea-freeze/2024.csv"),
+        )
+        waitFor(str(R.string.billing_chart_open))
+        nodes(str(R.string.billing_chart_open)).onFirst().performClick()
+        waitFor(str(R.string.billing_chart_growing_limit))
+        scrollTo(str(R.string.billing_chart_cost))
+        nodes(str(R.string.billing_chart_cost)).onFirst().performClick()
+        screenshot("billing-timeline-limit")
     }
 
     @Test

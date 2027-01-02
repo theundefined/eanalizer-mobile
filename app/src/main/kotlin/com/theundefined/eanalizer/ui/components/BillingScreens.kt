@@ -315,6 +315,7 @@ fun BillingTimelineScreen(state: UiState, viewModel: EanalizerViewModel, onBack:
                     }
                 )
             )
+            if (t.growingLimit) MutedText(stringResource(R.string.billing_chart_growing_limit))
         }
     }
 }

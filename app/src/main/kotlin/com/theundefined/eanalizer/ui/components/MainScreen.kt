@@ -315,6 +315,8 @@ fun MainScreen(viewModel: EanalizerViewModel) {
                         onRefreshPrices = { viewModel.refreshPrices() },
                     )
                 }
+                if (state.pricesNotice && state.hasData && !state.demo)
+                    item { PricesNotice(onDismiss = { viewModel.dismissPricesNotice() }) }
                 if (state.hasData) {
                     item {
                         BillingCard(
@@ -340,6 +342,18 @@ fun MainScreen(viewModel: EanalizerViewModel) {
                 }
             }
         }
+    }
+}
+
+/** Shown once after the update to the built-in tariffs. */
+@Composable
+private fun PricesNotice(onDismiss: () -> Unit) {
+    SectionCard(title = stringResource(R.string.prices_notice_title)) {
+        Text(
+            stringResource(R.string.prices_notice_text),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        TextButton(onClick = onDismiss) { Text(stringResource(R.string.prices_notice_dismiss)) }
     }
 }
 
