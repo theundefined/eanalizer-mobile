@@ -466,6 +466,7 @@ private fun StorageDetailCard(state: UiState, a: Analysis, sc: StorageScenario) 
                     ),
                     weights = w,
                 )
+                if (t.priceInfo.incomplete) PriceNotes(t.priceInfo)
             }
             MutedText(stringResource(R.string.storage_tariffs_hint))
         }

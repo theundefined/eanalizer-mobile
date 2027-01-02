@@ -142,8 +142,8 @@ class SettingsStore(context: Context) {
     /** Analysis/report settings and the tariff table as JSON for a backup (no account data). */
     fun backupJson(): String =
         buildJsonObject {
-                put(KEY_PREFS, json.encodeToString(prefs))
-                put(KEY_REPORT_PREFS, json.encodeToString(reportPrefs))
+                put(KEY_PREFS, backupFormat.encodeToString(prefs))
+                put(KEY_REPORT_PREFS, backupFormat.encodeToString(reportPrefs))
                 put(KEY_TARIFFS, tariffs.toCsv())
                 put(KEY_LOCAL_ONLY, localOnly)
             }

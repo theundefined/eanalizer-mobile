@@ -580,6 +580,46 @@ class EneaTariffsTest {
     }
 
     @Test
+    fun everyNewRowReplacesItsHours() {
+        fun cost(table: TariffTable, tariff: String, from: LocalDateTime) =
+            Analyzer.runFullAnalysis(hourly(from, from.plusDays(1), { 1.0 }), 0.0, table, tariff)
+                .energyCost
+        val builtIn = { name: String -> enea.asTable(name, today) }
+        val monday = at(2026, 11, 16)
+        val saturday = at(2026, 11, 14)
+        val night = TariffZone("G12", "nocna", DayType.ALL, 22, 6, 0.3, 0.1, 40.0)
+        val one = TariffTable.EMPTY.withRow(-1, night, builtIn)
+        val morning = TariffZone("g12", "dzienna", DayType.ALL, 6, 13, 5.0, 0.0, 41.0)
+        val two = one.withRow(-1, morning, builtIn)
+        val before = (6..12).sumOf { one.resolve(monday.withHour(it), "G12")!!.price }
+        assertEquals(cost(one, "G12", monday) - before + 35.0, cost(two, "G12", monday), 1e-9)
+        assertEquals(41.0, two.fixedFee("G12"), 0.0)
+        assertEquals(listOf("G12"), two.tariffNames)
+
+        // A row for all days in a tariff with separate workday and weekend rows.
+        val g12w = TariffTable(enea.asTable("G12w", today) + night)
+        val noon = TariffZone("G12w", "moja", DayType.ALL, 10, 12, 5.0, 0.0, 50.0)
+        val allDays = g12w.withRow(-1, noon, builtIn)
+        for (start in listOf(monday, saturday)) {
+            for (h in 0..23) {
+                val t = start.withHour(h)
+                val expected = if (h in 10..11) 5.0 else g12w.resolve(t, "G12w")!!.price
+                assertEquals("$t", expected, allDays.resolve(t, "G12w")!!.price, 1e-9)
+            }
+        }
+        // Other tariffs keep their rows and the order of tariffs stays.
+        assertEquals(listOf("G12w", "G12"), allDays.tariffNames)
+        assertEquals(night, allDays.zones.last())
+
+        // A workday row in a tariff with rows for all days.
+        val dear = morning.copy(dayType = DayType.WEEKDAY, energyPrice = 9.0)
+        val workday = two.withRow(-1, dear, builtIn)
+        assertEquals(9.0, workday.resolve(monday.withHour(8), "G12")!!.price, 1e-9)
+        assertEquals(5.0, workday.resolve(saturday.withHour(8), "G12")!!.price, 1e-9)
+        assertEquals(cost(two, "G12", saturday), cost(workday, "G12", saturday), 1e-9)
+    }
+
+    @Test
     fun rowsOfOwnTariffsAreAddedAndReplacedAsTheyAre() {
         val builtIn = { name: String ->
             if (name in enea.tariffNames) enea.asTable(name, today) else null
@@ -590,7 +630,10 @@ class EneaTariffsTest {
         val changed = row.copy(endHour = 24)
         assertEquals(listOf(changed), one.withRow(0, changed, builtIn).zones)
         val second = row.copy(startHour = 12, endHour = 24)
-        assertEquals(listOf(row, second), one.withRow(-1, second, builtIn).zones)
+        val dearer = second.copy(energyPrice = 1.0)
+        assertEquals(listOf(row, dearer), one.withRow(-1, dearer, builtIn).zones)
+        // The same zone and price: one range of hours.
+        assertEquals(listOf(changed), one.withRow(-1, second, builtIn).zones)
         // Renamed to a built-in tariff: that one starts complete, the old row is gone.
         val renamed = one.withRow(0, row.copy(tariff = "G11"), builtIn)
         assertEquals(listOf("G11"), renamed.tariffNames)

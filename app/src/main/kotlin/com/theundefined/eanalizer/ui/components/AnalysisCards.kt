@@ -185,7 +185,7 @@ fun SummaryCard(state: UiState, onRetryPrices: () -> Unit, onOpenStorage: () -> 
                 stringResource(R.string.zone_cost),
             ),
             header = true,
-            weights = listOf(1.3f, 0.7f, 1.1f, 1f, 1.1f),
+            weights = listOf(1.4f, 0.76f, 1.08f, 0.95f, 1.04f),
         )
         r.zones.forEach { z ->
             TableRow(
@@ -196,7 +196,7 @@ fun SummaryCard(state: UiState, onRetryPrices: () -> Unit, onOpenStorage: () -> 
                     kwh(z.oddanieDoSieci),
                     zl(z.kosztPoboru),
                 ),
-                weights = listOf(1.3f, 0.7f, 1.1f, 1f, 1.1f),
+                weights = listOf(1.4f, 0.76f, 1.08f, 0.95f, 1.04f),
             )
         }
         HorizontalDivider(Modifier.padding(vertical = 4.dp))

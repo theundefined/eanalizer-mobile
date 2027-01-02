@@ -34,6 +34,12 @@ class AnalysisPrefsTest {
     }
 
     @Test
+    fun newBackupRestoresTheDefaultHousehold() {
+        val text = backupFormat.encodeToString(AnalysisPrefs.serializer(), AnalysisPrefs())
+        assertEquals(AnalysisPrefs(), AnalysisPrefs.decode(text, missingHousehold = household))
+    }
+
+    @Test
     fun unknownValuesDoNotResetOtherSettings() {
         val text =
             """{"period":"ALL","tariff":"G12w","mode":"NET_METERING","household":

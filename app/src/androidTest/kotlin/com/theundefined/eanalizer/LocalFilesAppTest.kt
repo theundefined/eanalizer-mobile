@@ -32,6 +32,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.theundefined.eanalizer.data.local.SettingsStore
+import com.theundefined.eanalizer.domain.FreezeLimit
+import com.theundefined.eanalizer.domain.Household
 import com.theundefined.eanalizer.ui.EanalizerViewModel
 import com.theundefined.eanalizer.ui.num
 import com.theundefined.eanalizer.ui.zl
@@ -40,6 +43,7 @@ import java.time.LocalDate
 import java.util.Locale
 import org.json.JSONObject
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TestName
@@ -337,7 +341,8 @@ class LocalFilesAppTest {
         )
         waitFor(zl(cost2025("G11")))
         open(R.string.screen_compare)
-        waitFor(str(R.string.prices_note_unpriced, "G12", 0, "").substringBefore(" 0 "))
+        val note = str(R.string.prices_note_unpriced, "G12", 0, "").substringBefore(" 0 ")
+        waitFor(note)
         screenshot("compare-note")
         // G12w heads the list as the cheapest one, although G12 without some hours costs less.
         list().performScrollToIndex(0)
@@ -347,6 +352,15 @@ class LocalFilesAppTest {
             .assertTextEquals("G12w")
         waitFor(str(R.string.cheapest))
         screenshot("compare")
+        compose.onAllNodesWithContentDescription(str(R.string.back)).onFirst().performClick()
+        compose.waitForIdle()
+        // The same order in the comparison with a storage.
+        open(R.string.screen_storage)
+        waitFor(str(R.string.storage_tariffs))
+        compose.onAllNodes(hasText("G12") or hasText("G12w")).onFirst().assertTextEquals("G12w")
+        waitFor(note)
+        scrollTo(str(R.string.storage_tariffs_hint))
+        screenshot("storage")
         compose.onAllNodesWithContentDescription(str(R.string.back)).onFirst().performClick()
         compose.waitForIdle()
         compose.onAllNodesWithContentDescription(str(R.string.settings)).onFirst().performClick()
@@ -382,6 +396,22 @@ class LocalFilesAppTest {
         waitFor(str(R.string.zone_hours, "dzienna", 15, 22))
         nodes(str(R.string.tariff_unpriced, "").substringBefore(":")).assertCountEquals(0)
         screenshot("tariffs-own-row")
+    }
+
+    @Test
+    fun backupRestoresTheHousehold() {
+        prepare()
+        val settings = SettingsStore(app)
+        val defaults = settings.backupJson()
+        val changed = Household(phases = 3, freezeLimit = FreezeLimit.KWH_4000)
+        settings.prefs = settings.prefs.copy(household = changed)
+        // A backup made before the household settings keeps the current ones.
+        settings.restoreBackup("""{"analysis_prefs":"{\"tariff\":\"G12\"}"}""")
+        assertEquals("G12", settings.prefs.tariff)
+        assertEquals(changed, settings.prefs.household)
+        settings.restoreBackup(defaults)
+        assertEquals("G11", settings.prefs.tariff)
+        assertEquals(Household(), settings.prefs.household)
     }
 
     @Test

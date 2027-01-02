@@ -19,6 +19,9 @@ internal val settingsJson = Json {
     coerceInputValues = true
 }
 
+/** [settingsJson] with the default values written too, so that restoring a backup sets them. */
+internal val backupFormat = Json(settingsJson) { encodeDefaults = true }
+
 /** How exported energy is settled. */
 @Serializable
 enum class SettlementMode {

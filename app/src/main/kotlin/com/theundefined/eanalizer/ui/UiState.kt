@@ -140,7 +140,9 @@ data class StorageState(
 data class TariffStorageRow(
     val tariff: String,
     val withoutStorage: Double,
-    val withStorage: Double
+    val withStorage: Double,
+    /** Prices of [withStorage]. */
+    val priceInfo: PriceInfo,
 )
 
 /** Usage and the tariff comparison for one storage size. */

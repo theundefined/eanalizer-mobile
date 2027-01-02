@@ -659,13 +659,18 @@ class EanalizerViewModel(application: Application) : AndroidViewModel(applicatio
                             tariffs =
                                 a.inputs.tariffs.tariffNames
                                     .map { t ->
+                                        val (r, cost) = runWithStorage(a.inputs, sim, capacity, t)
                                         TariffStorageRow(
                                             t,
                                             runWithStorage(a.inputs, sim, 0.0, t).second,
-                                            runWithStorage(a.inputs, sim, capacity, t).second,
+                                            cost,
+                                            r.priceInfo,
                                         )
                                     }
-                                    .sortedBy { it.withStorage },
+                                    // As in the comparison of tariffs.
+                                    .sortedWith(
+                                        compareBy({ it.priceInfo.incomplete }, { it.withStorage })
+                                    ),
                         )
                     }
                 _uiState.update {

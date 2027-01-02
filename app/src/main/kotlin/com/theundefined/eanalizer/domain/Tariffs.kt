@@ -96,22 +96,27 @@ class TariffTable(val zones: List<TariffZone>) : TariffSource {
     }
 
     /**
-     * Saves [zone] as the row [index], or as a new one when there is no such row. The first own row
-     * of a built-in tariff starts from its complete price list ([builtIn] by name, null for other
-     * tariffs) with the hours of [zone] replaced, so that no hour is left without a price.
+     * Saves [zone] as the row [index] of its tariff, or as a new one (also when a row moves to
+     * another tariff). A new row replaces the prices of its hours and days in the tariff, the other
+     * hours keep theirs. The first own row of a built-in tariff starts from its complete price list
+     * ([builtIn] by name, null for other tariffs), so that no hour is left without a price.
      */
     fun withRow(
         index: Int,
         zone: TariffZone,
         builtIn: (String) -> List<TariffZone>?,
     ): TariffTable {
-        if (zones.none { it.tariff.equals(zone.tariff, ignoreCase = true) })
-            builtIn(zone.tariff)?.let { base ->
-                return TariffTable(zones.filterIndexed { i, _ -> i != index } + zone.over(base))
-            }
+        fun TariffZone.sameTariff() = tariff.equals(zone.tariff, ignoreCase = true)
+        if (zones.getOrNull(index)?.sameTariff() == true)
+            return TariffTable(zones.mapIndexed { i, z -> if (i == index) zone else z })
+        val rest = zones.filterIndexed { i, _ -> i != index }
+        val base = rest.filter { it.sameTariff() }.ifEmpty { builtIn(zone.tariff) }
+        if (base.isNullOrEmpty()) return TariffTable(rest + zone)
+        val position = rest.indexOfFirst { it.sameTariff() }.takeIf { it >= 0 } ?: rest.size
         return TariffTable(
-            if (index in zones.indices) zones.mapIndexed { i, z -> if (i == index) zone else z }
-            else zones + zone
+            rest.take(position) +
+                zone.over(base) +
+                rest.drop(position).filterNot { it.sameTariff() }
         )
     }
 
