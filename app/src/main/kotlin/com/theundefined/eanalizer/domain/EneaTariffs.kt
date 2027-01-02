@@ -133,9 +133,7 @@ class RateTable(csv: String) {
         variant: String = "",
     ): Rate? =
         listOf(group, "").firstNotNullOfOrNull { g ->
-            rates[Key(component, g, zone, variant)]?.firstOrNull {
-                day in it.validFrom..it.validTo
-            }
+            rates[Key(component, g, zone, variant)]?.firstOrNull { day in it.validFrom..it.validTo }
         }
 
     companion object {
@@ -359,12 +357,13 @@ class EneaTariffs(
                 if (netMeteringRatio != null) emptyList() else missingHourNotes(hours, history)
         return Pricing(
             prices = freeze.prices,
-            fees = FixedFees { d ->
-                val p = at(periods, d)
-                val share = p.freeze?.let { freeze.feeShare(it.start, d) } ?: 0.0
-                if (p.freeze == null) p.fixedFee
-                else share * p.freeze.fixedFee + (1 - share) * p.fixedFee
-            },
+            fees =
+                FixedFees { d ->
+                    val p = at(periods, d)
+                    val share = p.freeze?.let { freeze.feeShare(it.start, d) } ?: 0.0
+                    if (p.freeze == null) p.fixedFee
+                    else share * p.freeze.fixedFee + (1 - share) * p.fixedFee
+                },
             averageZonePrices = true,
             info = PriceInfo(spans(hours, freeze.usage), notes),
         )
@@ -472,9 +471,8 @@ class EneaTariffs(
             val parts = volumes.getValue(zone)
             fun weight(v: Volume) =
                 if (imported.getValue(zone) > 0) v.import else v.hours.toDouble()
-            return parts.entries.sumOf { (p, v) ->
-                weight(v) * p.blended(zone, shareOf(p)).price
-            } / parts.values.sumOf { weight(it) }
+            return parts.entries.sumOf { (p, v) -> weight(v) * p.blended(zone, shareOf(p)).price } /
+                parts.values.sumOf { weight(it) }
         }
         val usage = HashMap<LocalDate, LimitUsage>()
         if (limits.isNotEmpty()) {

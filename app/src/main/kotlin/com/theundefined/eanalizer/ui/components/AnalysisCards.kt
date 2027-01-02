@@ -90,9 +90,7 @@ fun ParamsCard(state: UiState, onChange: ((AnalysisPrefs) -> AnalysisPrefs) -> U
         val selectedTariff =
             state.tariffNames.firstOrNull { it.equals(prefs.tariff, ignoreCase = true) }
                 ?: state.tariffNames.firstOrNull()
-        ChipRow(state.tariffNames, selectedTariff, { it }) { t ->
-            onChange { it.copy(tariff = t) }
-        }
+        ChipRow(state.tariffNames, selectedTariff, { it }) { t -> onChange { it.copy(tariff = t) } }
         MutedText(stringResource(R.string.settlement))
         Segmented(
             SettlementMode.entries,
