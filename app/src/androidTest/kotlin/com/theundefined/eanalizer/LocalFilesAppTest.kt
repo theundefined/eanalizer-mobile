@@ -25,6 +25,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.theundefined.eanalizer.ui.num
 import com.theundefined.eanalizer.ui.zl
 import java.io.File
 import java.util.Locale
@@ -225,6 +226,25 @@ class LocalFilesAppTest {
         screenshot("main-summary")
         open(R.string.screen_compare)
         for (tariff in listOf("G11", "G12", "G12w")) waitFor(zl(total(tariff)))
+        screenshot("compare")
+    }
+
+    @Test
+    fun consumptionBeforeThePeriodUsesTheFreezeLimit() {
+        prepare(
+            """{"period":"CUSTOM","customFrom":"2023-06-15","customTo":"2024-03-10"}""",
+            files = listOf("enea-freeze/2023.csv", "enea-freeze/2024.csv"),
+        )
+        val tariffs = golden.getJSONObject("freeze").getJSONObject("tariffs")
+        fun later(tariff: String) = tariffs.getJSONObject(tariff).getJSONObject("later")
+        waitFor(zl(later("G11").getDouble("totalCost")))
+        val earlier = later("G11").getJSONArray("periods").getJSONObject(0).getDouble("earlier")
+        waitFor(str(R.string.prices_limit_earlier, num(earlier, 0)))
+        // The notes end the summary card: scroll to what follows it.
+        scrollTo(str(R.string.screen_compare))
+        screenshot("main-summary")
+        open(R.string.screen_compare)
+        for (tariff in listOf("G11", "G12", "G12w")) waitFor(zl(later(tariff).getDouble("totalCost")))
         screenshot("compare")
     }
 

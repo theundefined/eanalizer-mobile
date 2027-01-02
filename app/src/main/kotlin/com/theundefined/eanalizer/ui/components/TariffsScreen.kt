@@ -183,8 +183,9 @@ fun TariffsScreen(state: UiState, viewModel: EanalizerViewModel, onBack: () -> U
                     else
                         TextButton(
                             onClick = {
+                                // Today's prices, whichever period is being viewed.
                                 viewModel.saveTariffs(
-                                    TariffTable(zones + builtIn.asTable(name, day))
+                                    TariffTable(zones + builtIn.asTable(name, today))
                                 )
                             }
                         ) {
