@@ -159,6 +159,9 @@ class EneaTariffsTest {
         assertEquals("pozaszczytowa", zone("G12w", at(2023, 4, 8, 10)))
         assertEquals("pozaszczytowa", zone("G12w", at(2023, 5, 3, 10)))
         assertEquals("stala", zone("g11", at(2023, 5, 3, 10)))
+        // Christmas Eve is a holiday since 2025.
+        assertEquals("szczytowa", zone("G12w", at(2024, 12, 24, 10)))
+        assertEquals("pozaszczytowa", zone("G12w", at(2025, 12, 24, 10)))
     }
 
     @Test

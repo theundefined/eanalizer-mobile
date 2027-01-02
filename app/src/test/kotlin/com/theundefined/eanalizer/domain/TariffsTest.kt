@@ -97,6 +97,15 @@ class TariffsTest {
     }
 
     @Test
+    fun rowsWithoutATariffNameAreSkipped() {
+        // Spreadsheets append empty rows.
+        val row = "Moja,stala,all,0,24,0.9,0.1,5"
+        val csv = "${TariffTable.HEADER}\n$row\n,,,,,,,\n,stala,all,0,24,0.5,0.1,5\n"
+        assertEquals(listOf("Moja"), TariffTable.parseCsv(csv).tariffNames)
+        assertEquals(1, TariffTable.parseCsv(csv).zones.size)
+    }
+
+    @Test
     fun oldDefaultsAreNotTheUsersPrices() {
         val legacy =
             TariffTable.parseCsv(

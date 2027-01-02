@@ -1,6 +1,6 @@
 {
  "days": 457,
- "eanalizerCommit": "ddccea5",
+ "eanalizerCommit": "268680f",
  "first": "2024-10-01 00:00:00",
  "freeze": {
   "days": 609,
@@ -1687,7 +1687,7 @@
    58.332
   ]
  },
- "ratesSha256": "7acb61e76c90a5aeed5f075d4daec11d4ac2c6607a505c144d1411fa28a18775",
+ "ratesSha256": "6a9cce7eaab94faeb0e390cd2c0a520b9f7d320f2301bea8ec17d9d84b7e3df2",
  "records": 10961,
  "surplusDays": 150,
  "tariffs": {

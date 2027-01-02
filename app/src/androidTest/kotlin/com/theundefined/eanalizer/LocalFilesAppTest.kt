@@ -244,7 +244,9 @@ class LocalFilesAppTest {
         scrollTo(str(R.string.screen_compare))
         screenshot("main-summary")
         open(R.string.screen_compare)
-        for (tariff in listOf("G11", "G12", "G12w")) waitFor(zl(later(tariff).getDouble("totalCost")))
+        for (tariff in listOf("G11", "G12", "G12w")) {
+            waitFor(zl(later(tariff).getDouble("totalCost")))
+        }
         screenshot("compare")
     }
 
