@@ -220,9 +220,10 @@
     <string name="household_use_2800">over 2800 kWh</string>
     <string name="household_billing_months">Billing period (months)</string>
     <string name="household_limit">Price-freeze limit (2023 and first half of 2024)</string>
-    <string name="household_limit_basic">basic</string>
-    <string name="household_limit_disability">disability</string>
-    <string name="household_limit_farmer">farmer or Large Family Card</string>
+    <string name="household_limit_3000">3000 kWh</string>
+    <string name="household_limit_3600">3600 kWh</string>
+    <string name="household_limit_4000">4000 kWh</string>
+    <string name="household_limit_hint">Values for 2023; the limit was halved in the first half of 2024. 3000 kWh applied to everyone, 3600 kWh to households with a person with a disability, 4000 kWh to farmers and Large Family Card holders.</string>
 
     <!-- Settings -->
     <string name="account">Enea account</string>

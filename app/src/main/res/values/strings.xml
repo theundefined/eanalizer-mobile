@@ -222,9 +222,10 @@
     <string name="household_use_2800">ponad 2800 kWh</string>
     <string name="household_billing_months">Okres rozliczeniowy (miesiące)</string>
     <string name="household_limit">Limit mrożenia cen (2023 i I połowa 2024)</string>
-    <string name="household_limit_basic">podstawowy</string>
-    <string name="household_limit_disability">niepełnosprawność</string>
-    <string name="household_limit_farmer">rolnik lub Karta Dużej Rodziny</string>
+    <string name="household_limit_3000">3000 kWh</string>
+    <string name="household_limit_3600">3600 kWh</string>
+    <string name="household_limit_4000">4000 kWh</string>
+    <string name="household_limit_hint">Wartości dla 2023 r.; w I połowie 2024 r. limit był o połowę niższy. 3000 kWh przysługiwało wszystkim, 3600 kWh gospodarstwom z osobą z niepełnosprawnością, 4000 kWh rolnikom i z Kartą Dużej Rodziny.</string>
 
     <!-- Settings -->
     <string name="account">Konto Enea</string>

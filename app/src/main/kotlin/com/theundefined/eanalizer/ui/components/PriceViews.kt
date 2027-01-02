@@ -147,13 +147,14 @@ fun HouseholdSettings(household: Household, onChange: ((Household) -> Household)
         {
             stringResource(
                 when (it) {
-                    FreezeLimit.BASIC -> R.string.household_limit_basic
-                    FreezeLimit.DISABILITY -> R.string.household_limit_disability
-                    FreezeLimit.FARMER_OR_LARGE_FAMILY -> R.string.household_limit_farmer
+                    FreezeLimit.KWH_3000 -> R.string.household_limit_3000
+                    FreezeLimit.KWH_3600 -> R.string.household_limit_3600
+                    FreezeLimit.KWH_4000 -> R.string.household_limit_4000
                 }
             )
         },
     ) { v ->
         onChange { it.copy(freezeLimit = v) }
     }
+    MutedText(stringResource(R.string.household_limit_hint))
 }

@@ -14,12 +14,16 @@ enum class PriceMode {
     CURRENT,
 }
 
-/** Price-freeze kWh limit the household was entitled to ([key] in the data file). */
+/**
+ * Price-freeze limit the household was entitled to, named after its 2023 kWh value ([key] in the
+ * data file). The names are stored in settings and backups, so they must not say why the household
+ * had a higher limit (disability is health data).
+ */
 @Serializable
 enum class FreezeLimit(val key: String) {
-    BASIC("podstawowy"),
-    DISABILITY("niepelnosprawnosc"),
-    FARMER_OR_LARGE_FAMILY("rolnik-kdr"),
+    KWH_3000("podstawowy"),
+    KWH_3600("niepelnosprawnosc"),
+    KWH_4000("rolnik-kdr"),
 }
 
 /** Annual consumption brackets of the capacity ([capacityKey]) and transition fees. */
@@ -39,7 +43,7 @@ data class Household(
     val annualUse: AnnualUse = AnnualUse.ABOVE_2800,
     /** Length of the billing period in months, one of [BILLING_MONTHS]. */
     val billingMonths: Int = 1,
-    val freezeLimit: FreezeLimit = FreezeLimit.BASIC,
+    val freezeLimit: FreezeLimit = FreezeLimit.KWH_3000,
     val prices: PriceMode = PriceMode.HISTORICAL,
 ) {
     internal val phasesKey: String

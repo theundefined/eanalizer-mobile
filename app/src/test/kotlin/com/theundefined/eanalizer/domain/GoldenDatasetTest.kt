@@ -281,13 +281,13 @@ class GoldenDatasetTest : GoldenTest("eanalizer-golden.json") {
                         phases = 3,
                         annualUse = AnnualUse.ABOVE_1200,
                         billingMonths = 2,
-                        freezeLimit = FreezeLimit.FARMER_OR_LARGE_FAMILY,
+                        freezeLimit = FreezeLimit.KWH_4000,
                     ),
                 "disability" to
                     Household(
                         annualUse = AnnualUse.BELOW_500,
                         billingMonths = 12,
-                        freezeLimit = FreezeLimit.DISABILITY,
+                        freezeLimit = FreezeLimit.KWH_3600,
                     ),
                 "current" to Household(phases = 3, prices = PriceMode.CURRENT),
             )

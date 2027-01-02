@@ -332,9 +332,9 @@ class EneaTariffsTest {
     fun limitDependsOnTheHousehold() {
         for ((limit, kwh) in
             listOf(
-                FreezeLimit.BASIC to 3000.0,
-                FreezeLimit.DISABILITY to 3600.0,
-                FreezeLimit.FARMER_OR_LARGE_FAMILY to 4000.0,
+                FreezeLimit.KWH_3000 to 3000.0,
+                FreezeLimit.KWH_3600 to 3600.0,
+                FreezeLimit.KWH_4000 to 4000.0,
             )) {
             val tariffs = enea(Household(freezeLimit = limit))
             val spans = tariffs.price("G11", rows(at(2023, 5, 8), 5000.0)).info.spans
@@ -557,7 +557,7 @@ class EneaTariffsTest {
     fun householdIsReadFromPartialJson() {
         val json = Json { ignoreUnknownKeys = true }
         assertEquals(Household(), json.decodeFromString<Household>("{}"))
-        val h = Household(3, AnnualUse.FROM_500, 6, FreezeLimit.DISABILITY, PriceMode.CURRENT)
+        val h = Household(3, AnnualUse.FROM_500, 6, FreezeLimit.KWH_3600, PriceMode.CURRENT)
         val text = json.encodeToString(Household.serializer(), h)
         assertEquals(h, json.decodeFromString<Household>(text))
     }
