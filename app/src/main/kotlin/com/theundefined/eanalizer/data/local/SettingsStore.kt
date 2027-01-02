@@ -6,16 +6,12 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.theundefined.eanalizer.data.remote.EneaCustomer
 import com.theundefined.eanalizer.domain.ExtraLoad
-import com.theundefined.eanalizer.domain.Household
-import com.theundefined.eanalizer.domain.NetBillingValuation
-import com.theundefined.eanalizer.domain.Period
 import com.theundefined.eanalizer.domain.StorageEconomics
 import com.theundefined.eanalizer.domain.StorageFinance
 import com.theundefined.eanalizer.domain.StorageOptions
 import com.theundefined.eanalizer.domain.TariffTable
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
@@ -23,35 +19,6 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-
-/** How exported energy is settled. */
-@Serializable
-enum class SettlementMode {
-    /** Exported energy is not settled. */
-    NONE,
-
-    /** Net-metering (0.7/0.8 of exported energy back). */
-    NET_METERING,
-
-    /** Net-billing (deposit valued at RCEm/RCE). */
-    NET_BILLING,
-}
-
-@Serializable
-data class AnalysisPrefs(
-    val period: Period = Period.LAST_365_DAYS,
-    val tariff: String = "G11",
-    val mode: SettlementMode = SettlementMode.NONE,
-    val netMeteringRatio: Double = 0.8,
-    val valuation: NetBillingValuation = NetBillingValuation.RCEM,
-    /** [Period.CUSTOM] range, ISO dates. */
-    val customFrom: String? = null,
-    val customTo: String? = null,
-    /** Last settlement (invoice) date, ISO; the amount due is counted from it. */
-    val billingDate: String? = null,
-    /** Household settings selecting the rates of the built-in tariffs. */
-    val household: Household = Household(),
-)
 
 /** Physical parameters of the simulated storage. */
 data class StorageSim(val efficiency: Double, val options: StorageOptions)
@@ -134,7 +101,7 @@ data class ReportPrefs(
  * hashed. Everything else lives in plain preferences.
  */
 class SettingsStore(context: Context) {
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = settingsJson
     private val plain: SharedPreferences =
         context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val secure: SharedPreferences by lazy {
@@ -162,9 +129,7 @@ class SettingsStore(context: Context) {
 
     var prefs: AnalysisPrefs
         get() =
-            plain.getString(KEY_PREFS, null)?.let {
-                runCatching { json.decodeFromString<AnalysisPrefs>(it) }.getOrNull()
-            } ?: AnalysisPrefs()
+            plain.getString(KEY_PREFS, null)?.let { AnalysisPrefs.decode(it) } ?: AnalysisPrefs()
         set(v) = plain.edit().putString(KEY_PREFS, json.encodeToString(v)).apply()
 
     var reportPrefs: ReportPrefs
@@ -189,7 +154,7 @@ class SettingsStore(context: Context) {
         val obj = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return
         fun str(key: String) = runCatching { obj[key]?.jsonPrimitive?.content }.getOrNull()
         str(KEY_PREFS)?.let { s ->
-            runCatching { json.decodeFromString<AnalysisPrefs>(s) }.getOrNull()?.let { prefs = it }
+            AnalysisPrefs.decode(s, missingHousehold = prefs.household)?.let { prefs = it }
         }
         str(KEY_REPORT_PREFS)?.let { s ->
             runCatching { json.decodeFromString<ReportPrefs>(s) }
@@ -214,6 +179,19 @@ class SettingsStore(context: Context) {
     var localOnly: Boolean
         get() = plain.getBoolean(KEY_LOCAL_ONLY, false)
         set(v) = plain.edit().putBoolean(KEY_LOCAL_ONLY, v).apply()
+
+    /**
+     * The card explaining that amounts changed with the built-in tariffs: null = not decided yet,
+     * true = to be shown until dismissed.
+     */
+    var pricesNotice: Boolean?
+        get() =
+            if (plain.contains(KEY_PRICES_NOTICE)) plain.getBoolean(KEY_PRICES_NOTICE, false)
+            else null
+        set(v) {
+            if (v == null) plain.edit().remove(KEY_PRICES_NOTICE).apply()
+            else plain.edit().putBoolean(KEY_PRICES_NOTICE, v).apply()
+        }
 
     /** The background job already notified about an expired session (reset on login). */
     var sessionExpiryNotified: Boolean
@@ -310,6 +288,7 @@ class SettingsStore(context: Context) {
         const val KEY_REPORT_PREFS = "report_prefs"
         const val KEY_BACKGROUND_SYNC = "background_sync"
         const val KEY_LOCAL_ONLY = "local_only"
+        const val KEY_PRICES_NOTICE = "prices_notice"
         const val KEY_SESSION_NOTIFIED = "session_expiry_notified"
         const val KEY_LOGIN_AT = "login_at"
         const val KEY_SESSION_CHECKED_AT = "session_checked_at"

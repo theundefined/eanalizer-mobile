@@ -222,6 +222,10 @@ data class UiState(
     val demo: Boolean = false,
     val lastSync: Long = 0L,
     val prefs: AnalysisPrefs = AnalysisPrefs(),
+    /** Day whose prices are "today's", see [EanalizerViewModel.refreshToday]. */
+    val today: LocalDate = LocalDate.now(),
+    /** Explain (until dismissed) why amounts changed with the built-in tariffs. */
+    val pricesNotice: Boolean = false,
     /** The user's own constant prices; the built-in tariffs apply to the rest. */
     val tariffs: TariffTable = TariffTable.EMPTY,
     val customers: List<EneaCustomer> = emptyList(),
@@ -252,6 +256,6 @@ data class UiState(
 ) {
     /** Names of the tariffs to choose from (built-in and own). */
     val tariffNames: List<String> by lazy {
-        HouseholdTariffs(tariffs, prefs.household, LocalDate.now()).tariffNames
+        HouseholdTariffs(tariffs, prefs.household, today).tariffNames
     }
 }

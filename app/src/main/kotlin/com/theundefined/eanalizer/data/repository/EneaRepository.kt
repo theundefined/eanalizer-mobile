@@ -64,6 +64,9 @@ class EneaRepository(context: Context) {
     private val enea by lazy { EneaClient(cookieJar) { userAgent } }
     private val rce = RceClient(File(appContext.filesDir, "prices"))
 
+    /** Some data is stored on the phone (downloaded or imported). */
+    fun hasDataFiles(): Boolean = files.exist()
+
     suspend fun loadData(): LocalData =
         withContext(Dispatchers.IO) {
             if (settings.demoMode) LocalData(DemoData.records(), emptyList()) else files.load()

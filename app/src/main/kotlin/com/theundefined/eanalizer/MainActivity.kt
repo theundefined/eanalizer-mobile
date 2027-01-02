@@ -23,6 +23,11 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) importShared(intent)
     }
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.refreshToday()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         importShared(intent)
