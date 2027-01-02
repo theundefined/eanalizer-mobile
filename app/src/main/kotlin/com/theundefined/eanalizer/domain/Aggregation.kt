@@ -25,18 +25,21 @@ object Aggregation {
     private val DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd")
     private val MONTH = DateTimeFormatter.ofPattern("yyyy-MM")
 
-    /** With [table] and [tariff] every row is also split by the tariff's zones. */
+    /**
+     * With [tariffs] and [tariff] every row is also split by the tariff's zones. Their prices only
+     * order and describe them, so use a source with [PriceMode.CURRENT] prices.
+     */
     fun daily(
         records: List<HourlyRecord>,
-        table: TariffTable? = null,
+        tariffs: TariffSource? = null,
         tariff: String? = null,
-    ): List<AggregateRow> = group(records, DAY, zoneOf(table, tariff))
+    ): List<AggregateRow> = group(records, DAY, zoneOf(tariffs, tariff))
 
     fun monthly(
         records: List<HourlyRecord>,
-        table: TariffTable? = null,
+        tariffs: TariffSource? = null,
         tariff: String? = null,
-    ): List<AggregateRow> = group(records, MONTH, zoneOf(table, tariff))
+    ): List<AggregateRow> = group(records, MONTH, zoneOf(tariffs, tariff))
 
     /** Sum of all rows, keyed [key]. */
     fun total(rows: List<AggregateRow>, key: String = "RAZEM"): AggregateRow =
@@ -49,12 +52,14 @@ object Aggregation {
         )
 
     /** Zone resolver; null when there is nothing to split (no tariff or a single zone). */
-    private fun zoneOf(table: TariffTable?, tariff: String?): ((HourlyRecord) -> ZonePrice?)? {
-        if (table == null || tariff == null) return null
+    private fun zoneOf(tariffs: TariffSource?, tariff: String?): ((HourlyRecord) -> ZonePrice?)? {
+        if (tariffs == null || tariff == null) return null
+        // Any week has both workdays and days off.
+        val day = records.lastOrNull()?.timestamp?.toLocalDate() ?: return null
         val names =
-            listOf(false, true).flatMap { table.hourlyZones(tariff, it) }.mapNotNull { it?.zone }
+            (0L..6L).flatMap { tariffs.dayZones(tariff, day.plusDays(it)) }.mapNotNull { it?.zone }
         if (names.distinct().size < 2) return null
-        return { table.resolve(it.timestamp, tariff) }
+        return { tariffs.resolve(it.timestamp, tariff) }
     }
 
     private fun group(

@@ -72,9 +72,9 @@ object DepositForecast {
     }
 
     /**
-     * Expected active-energy cost of a month: the same month a year earlier in [months], else the
-     * average of [months]; the last month (usually incomplete) is used only when it is the only
-     * one. 0 without data.
+     * Expected active-energy cost of a month: the same month a year earlier in [months] (settled at
+     * today's prices), else the average of [months]; the last month (usually incomplete) is used
+     * only when it is the only one. 0 without data.
      */
     fun expectedCost(months: List<NetBillingMonth>): (YearMonth) -> Double {
         val full = months.dropLast(1).ifEmpty { months }

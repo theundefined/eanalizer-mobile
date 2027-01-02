@@ -1,14 +1,13 @@
 package com.theundefined.eanalizer.domain
 
 import java.time.LocalDate
-import java.time.YearMonth
 
 /** Cost from the last settlement (invoice) date to the end of the data. */
 data class BillingToDate(
     val from: LocalDate,
     val to: LocalDate,
     val result: AnalysisResult,
-    /** Fixed fees prorated by days (see [Billing.fixedFees]). */
+    /** Fixed fees prorated by days (see [FixedFees.prorated]). */
     val fixedFees: Double,
     /** Net-billing settlement of the range, null outside net-billing. */
     val netBilling: NetBillingResult?,
@@ -53,25 +52,10 @@ data class BillingTimeline(
 
 object Billing {
     /**
-     * Monthly [fee] for the days `[from, to]`: each month counts with the share of its days in the
-     * range (unlike [Analyzer.runFullAnalysis], which charges every touched month in full).
-     */
-    fun fixedFees(fee: Double, from: LocalDate, to: LocalDate): Double {
-        if (to < from) return 0.0
-        var sum = 0.0
-        var m = YearMonth.from(from)
-        while (m <= YearMonth.from(to)) {
-            val start = maxOf(from, m.atDay(1))
-            val end = minOf(to, m.atEndOfMonth())
-            sum += fee * (end.toEpochDay() - start.toEpochDay() + 1) / m.lengthOfMonth()
-            m = m.plusMonths(1)
-        }
-        return sum
-    }
-
-    /**
-     * Cost of [records] in `[from, to]` in [tariff] without storage. [settle] turns the simulation
-     * and the prorated fixed fees into a net-billing settlement (null = no net-billing).
+     * Cost of [records] (all data) in `[from, to]` in [tariff] without storage. [settle] turns the
+     * simulation and the prorated fixed fees into a net-billing settlement (null = no net-billing).
+     * Unlike in [Analyzer.runFullAnalysis], which charges every touched month in full, fixed fees
+     * are counted by days.
      *
      * Net-billing limitation: deposits are monthly, so days of the first month before [from] are
      * neither in the period nor in the history - their export creates no deposit.
@@ -80,66 +64,85 @@ object Billing {
         records: List<HourlyRecord>,
         from: LocalDate,
         to: LocalDate,
-        table: TariffTable,
+        tariffs: TariffSource,
         tariff: String,
         netMeteringRatio: Double? = null,
         settle: (List<SimulationRow>, Double) -> NetBillingResult? = { _, _ -> null },
     ): BillingToDate? {
         val recs = Periods.filter(records, from, to)
         if (recs.isEmpty()) return null
-        val result = Analyzer.runFullAnalysis(recs, 0.0, table, tariff, netMeteringRatio)
-        val fees = fixedFees(table.fixedFee(tariff), from, to)
+        val result =
+            Analyzer.runFullAnalysis(
+                recs,
+                0.0,
+                tariffs,
+                tariff,
+                netMeteringRatio,
+                allRecords = records,
+            )
+        val fees = result.fees.prorated(from, to)
         return BillingToDate(from, to, result, fees, settle(result.simulation, fees))
     }
 
     /**
-     * [BillingPoint]s of [simulation] (rows from [from] on, no storage) for every day in `[from,
-     * to]` - the last one equals [toDate]'s total and unused credit. Days without data carry the
-     * previous values. With [settle] (net-billing) the cost and deposit come from settling the rows
-     * up to the day, only every [settleStep] days and on the last day (it is much slower).
+     * [BillingPoint]s of [period] for every day - the last one equals its total and unused credit,
+     * and each equals [toDate] up to that day. Days without data carry the previous values. With
+     * [settle] (net-billing) the cost and deposit come from settling the rows up to the day, only
+     * every [settleStep] days and on the last day (it is much slower).
      */
     fun timeline(
-        simulation: List<SimulationRow>,
-        from: LocalDate,
-        to: LocalDate,
-        table: TariffTable,
-        tariff: String,
+        period: BillingToDate,
+        tariffs: TariffSource,
         netMeteringRatio: Double? = null,
         settle: ((List<SimulationRow>, Double) -> NetBillingResult?)? = null,
         settleStep: Int = 7,
     ): List<BillingPoint> {
-        if (to < from) return emptyList()
-        val fee = table.fixedFee(tariff)
+        val (from, to, result) = period
+        val simulation = result.simulation
+        // Net-metering with a kWh limit: what fits in the limit depends on the credit of the whole
+        // range, so every day has its own prices.
+        val reprice = netMeteringRatio != null && result.priceInfo.spans.any { it.limit != null }
         val acc = LinkedHashMap<String, Analyzer.ZoneAcc>()
+        val average = result.priceInfo.spans.none { it.kind == PriceKind.OWN }
         val points = ArrayList<BillingPoint>()
         var i = 0
         var day = from
         while (day <= to) {
             val end = day.plusDays(1).atStartOfDay()
-            while (i < simulation.size && simulation[i].timestamp < end) {
-                val row = simulation[i++]
-                table.resolve(row.timestamp, tariff)?.let {
-                    val z = acc.getOrPut(it.zone) { Analyzer.ZoneAcc(it.price) }
-                    z.pobor += row.poborZSieci
-                    z.oddanie += row.oddanieDoSieci
-                    z.koszt += row.poborZSieci * z.price
-                }
-            }
-            val fees = fixedFees(fee, from, day)
+            val start = i
+            while (i < simulation.size && simulation[i].timestamp < end) i++
+            val rows = simulation.subList(0, i)
+            var zones: Map<String, Analyzer.ZoneAcc> = acc
+            var fees = result.fees
+            if (reprice && rows.isNotEmpty()) {
+                val pricing =
+                    tariffs.price(
+                        result.tariff,
+                        rows,
+                        netMeteringRatio,
+                        prosumer = result.prosumer,
+                    )
+                fees = pricing.fees
+                zones =
+                    LinkedHashMap<String, Analyzer.ZoneAcc>().also {
+                        Analyzer.addToZones(it, Analyzer.withPrices(rows, pricing.prices), average)
+                    }
+            } else Analyzer.addToZones(acc, simulation.subList(start, i), average)
+            val fee = fees.prorated(from, day)
             if (settle != null) {
                 val offset = day.toEpochDay() - from.toEpochDay()
                 if (offset % settleStep == 0L || day == to)
-                    settle(simulation.subList(0, i), fees)?.let {
+                    settle(rows, fee)?.let {
                         points += BillingPoint(day, it.calkowityKoszt, it.depozytPozostaly)
                     }
             } else if (netMeteringRatio != null) {
-                val (zones, cost, unused) = Analyzer.netMetering(acc, netMeteringRatio)
-                val toPay = zones.sumOf { it.energiaDoOplacenia ?: 0.0 }
-                points += BillingPoint(day, cost + fees, unused, unused - toPay, zones)
+                val (stats, cost, unused) = Analyzer.netMetering(zones, netMeteringRatio)
+                val toPay = stats.sumOf { it.energiaDoOplacenia ?: 0.0 }
+                points += BillingPoint(day, cost + fee, unused, unused - toPay, stats)
             } else {
-                val zones = acc.map { (n, z) -> ZoneStats(n, z.price, z.pobor, z.oddanie, z.koszt) }
+                val stats = zones.map { (name, z) -> z.stats(name) }
                 points +=
-                    BillingPoint(day, zones.sumOf { it.kosztPoboru } + fees, null, null, zones)
+                    BillingPoint(day, stats.sumOf { it.kosztPoboru } + fee, null, null, stats)
             }
             day = day.plusDays(1)
         }
@@ -161,12 +164,12 @@ object Billing {
         records: List<HourlyRecord>,
         from: LocalDate,
         to: LocalDate,
-        table: TariffTable,
+        tariffs: TariffSource,
         tariff: String,
         netMeteringRatio: Double? = null,
         settle: ((List<SimulationRow>, Double) -> NetBillingResult?)? = null,
     ): List<BillingPoint> =
-        toDate(records, from, to, table, tariff, netMeteringRatio)?.let {
-            timeline(it.result.simulation, from, to, table, tariff, netMeteringRatio, settle)
+        toDate(records, from, to, tariffs, tariff, netMeteringRatio)?.let {
+            timeline(it, tariffs, netMeteringRatio, settle)
         } ?: emptyList()
 }

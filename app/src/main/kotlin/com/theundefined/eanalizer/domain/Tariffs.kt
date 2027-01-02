@@ -1,8 +1,7 @@
 package com.theundefined.eanalizer.domain
 
 import java.math.BigDecimal
-import java.time.DayOfWeek
-import java.time.LocalDateTime
+import java.time.LocalDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -40,30 +39,55 @@ data class ZonePrice(val zone: String, val energyPrice: Double, val distPrice: D
         get() = energyPrice + distPrice
 }
 
-/** Tariff definitions (port of eanalizer `TariffManager`). */
-class TariffTable(val zones: List<TariffZone>) {
+/** Tariffs with constant prices set by the user (port of eanalizer `TariffManager`). */
+class TariffTable(val zones: List<TariffZone>) : TariffSource {
+    private val lastDay = DayZonesMemo()
+
     /** Distinct tariff names in table order. */
-    val tariffNames: List<String> = zones.map { it.tariff }.distinct()
+    override val tariffNames: List<String> = zones.map { it.tariff }.distinct()
 
     private fun rules(tariff: String) = zones.filter { it.tariff.equals(tariff, ignoreCase = true) }
 
     /**
-     * Zone for [ts]: weekends and Polish holidays use `weekend` rows, a tariff with any `all` rows
-     * always uses those; first matching row wins. Null if nothing matches.
+     * Zones of [day]: weekends and Polish holidays use `weekend` rows, a tariff with any `all` rows
+     * always uses those; first matching row wins, null if nothing matches.
      */
-    fun resolve(ts: LocalDateTime, tariff: String): ZonePrice? {
-        val weekend =
-            ts.dayOfWeek == DayOfWeek.SATURDAY ||
-                ts.dayOfWeek == DayOfWeek.SUNDAY ||
-                PolishHolidays.isHoliday(ts.toLocalDate())
-        return zoneAt(rules(tariff), ts.hour, weekend)
-    }
+    override fun dayZones(tariff: String, day: LocalDate): List<ZonePrice?> =
+        lastDay.getOrCompute(tariff, day) { hourlyZones(tariff, !Insights.isWorkday(day)) }
 
-    /** Zone of each hour 0..23 of a workday or a weekend/holiday (same rules as [resolve]). */
+    /** Zone of each hour 0..23 of a workday or a weekend/holiday (same rules as [dayZones]). */
     fun hourlyZones(tariff: String, weekend: Boolean): List<ZonePrice?> {
         val rules = rules(tariff)
         return (0..23).map { zoneAt(rules, it, weekend) }
     }
+
+    override fun mostExpensiveZone(tariff: String, day: LocalDate): String? =
+        rules(tariff).maxByOrNull { it.energyPrice + it.distPrice }?.zoneName
+
+    override fun limitStart(tariff: String, day: LocalDate): LocalDate? = null
+
+    override fun price(
+        tariff: String,
+        rows: List<SimulationRow>,
+        netMeteringRatio: Double?,
+        history: List<SimulationRow>,
+        prosumer: Boolean,
+    ) =
+        Pricing(
+            prices = rows.map { resolve(it.timestamp, tariff) },
+            fees = FixedFees(fixedFee(tariff)),
+            averageZonePrices = false,
+            info =
+                PriceInfo(
+                    listOf(
+                        PriceSpan(
+                            rows.first().timestamp.toLocalDate(),
+                            rows.last().timestamp.toLocalDate(),
+                            PriceKind.OWN,
+                        )
+                    )
+                ),
+        )
 
     private fun zoneAt(rules: List<TariffZone>, hour: Int, weekend: Boolean): ZonePrice? {
         val dayType =
@@ -100,6 +124,17 @@ class TariffTable(val zones: List<TariffZone>) {
         }
     }
 
+    /**
+     * Without tariffs whose rows are the same as in the table the app used to come with: those are
+     * not the user's prices, so the built-in tariffs apply to them.
+     */
+    fun withoutOldDefaults(): TariffTable {
+        fun rules(table: TariffTable, tariff: String) =
+            table.rules(tariff).map { it.copy(tariff = tariff) }.toSet()
+        val old = tariffNames.filter { t -> OLD_DEFAULTS.any { rules(it, t) == rules(this, t) } }
+        return if (old.isEmpty()) this else TariffTable(zones.filterNot { it.tariff in old })
+    }
+
     override fun equals(other: Any?): Boolean = other is TariffTable && other.zones == zones
 
     override fun hashCode(): Int = zones.hashCode()
@@ -108,7 +143,12 @@ class TariffTable(val zones: List<TariffZone>) {
         const val HEADER =
             "tariff,zone_name,day_type,start_hour,end_hour,energy_price,dist_price,dist_fee"
 
-        /** Content of eanalizer `config/tariffs.csv` (gross prices, ENEA 2026). */
+        val EMPTY = TariffTable(emptyList())
+
+        /**
+         * The table the app came with before the built-in [EneaTariffs] (gross prices, ENEA 2026);
+         * see [withoutOldDefaults].
+         */
         val DEFAULT_CSV: String =
             """
             tariff,zone_name,day_type,start_hour,end_hour,energy_price,dist_price,dist_fee
@@ -125,8 +165,8 @@ class TariffTable(val zones: List<TariffZone>) {
                 .trimIndent() + "\n"
 
         /**
-         * Previous default with wrong zone hours (G12 without the 13-15 night zone, G12w peak until
-         * 22). A stored table equal to it is replaced with [default].
+         * An even older one with wrong zone hours (G12 without the 13-15 night zone, G12w peak
+         * until 22).
          */
         private val LEGACY_DEFAULT_CSV: String =
             """
@@ -141,9 +181,9 @@ class TariffTable(val zones: List<TariffZone>) {
             """
                 .trimIndent()
 
-        fun isLegacyDefault(table: TariffTable): Boolean = table == parseCsv(LEGACY_DEFAULT_CSV)
-
-        fun default(): TariffTable = parseCsv(DEFAULT_CSV)
+        private val OLD_DEFAULTS by lazy {
+            listOf(parseCsv(DEFAULT_CSV), parseCsv(LEGACY_DEFAULT_CSV))
+        }
 
         /**
          * Parses a tariff CSV. Columns are located by header names (falls back to the default order
