@@ -125,9 +125,8 @@ abstract class GoldenTest(goldenFile: String) {
             )
             assertNetBilling(tariff, g, records, plain)
         }
-        val ranking = expected.entries.sortedBy { (_, e) ->
-            e.jsonObject.obj("plain").num("totalCost")
-        }
+        val ranking =
+            expected.entries.sortedBy { (_, e) -> e.jsonObject.obj("plain").num("totalCost") }
         assertEquals(
             ranking.map { it.key },
             Analyzer.compareTariffs(records, 0.0, tariffs).map { it.tariff },
@@ -179,8 +178,7 @@ class GoldenDatasetTest : GoldenTest("eanalizer-golden.json") {
     @Test
     fun ratesFileIsTheOneTheGoldenResultsComeFrom() {
         val digest =
-            MessageDigest.getInstance("SHA-256")
-                .digest(bytes(RateTable.RESOURCE.removePrefix("/")))
+            MessageDigest.getInstance("SHA-256").digest(bytes(RateTable.RESOURCE.removePrefix("/")))
         assertEquals(
             "regenerate eanalizer-golden.json (tools/testdata/eanalizer_golden.py)",
             golden.getValue("ratesSha256").jsonPrimitive.content,
@@ -228,12 +226,13 @@ class GoldenDatasetTest : GoldenTest("eanalizer-golden.json") {
     fun builtInTariffsMatchEanalizer() {
         assertTariffs(golden.obj("tariffs"), records, tariffs())
         val year = Periods.filter(records, LocalDate.of(2025, 1, 1), LocalDate.of(2025, 12, 31))
-        for ((tariff, e) in golden.obj("tariffs"))
+        for ((tariff, e) in golden.obj("tariffs")) {
             assertResult(
                 "$tariff 2025",
                 e.jsonObject.obj("year2025"),
                 Analyzer.runFullAnalysis(year, 0.0, tariffs(), tariff),
             )
+        }
     }
 
     @Test
@@ -292,13 +291,15 @@ class GoldenDatasetTest : GoldenTest("eanalizer-golden.json") {
                     ),
                 "current" to Household(phases = 3, prices = PriceMode.CURRENT),
             )
-        for ((tariff, e) in golden.obj("freeze").obj("tariffs"))
-            for ((key, household) in settings)
+        for ((tariff, e) in golden.obj("freeze").obj("tariffs")) {
+            for ((key, household) in settings) {
                 assertResult(
                     "$tariff $key",
                     e.jsonObject.obj(key),
                     Analyzer.runFullAnalysis(frozen, 0.0, tariffs(household), tariff),
                 )
+            }
+        }
     }
 }
 
@@ -314,11 +315,12 @@ class ConstantPricesRegressionTest : GoldenTest("eanalizer-golden-constant-price
     fun ownPricesGiveTheSameCostsAsBefore() {
         assertTariffs(golden.obj("tariffs"), records, table)
         val year = Periods.filter(records, LocalDate.of(2025, 1, 1), LocalDate.of(2025, 12, 31))
-        for ((tariff, e) in golden.obj("tariffs"))
+        for ((tariff, e) in golden.obj("tariffs")) {
             assertResult(
                 "$tariff 2025",
                 e.jsonObject.obj("year2025"),
                 Analyzer.runFullAnalysis(year, 0.0, table, tariff, allRecords = records),
             )
+        }
     }
 }

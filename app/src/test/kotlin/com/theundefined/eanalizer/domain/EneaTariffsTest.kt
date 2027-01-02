@@ -243,12 +243,13 @@ class EneaTariffsTest {
                 Triple(AnnualUse.FROM_500, 6.86, 0.10),
                 Triple(AnnualUse.ABOVE_1200, 11.44, 0.33),
                 Triple(AnnualUse.ABOVE_2800, 16.01, 0.33),
-            ))
+            )) {
             assertEquals(
                 (7.25 + capacity + transition + 3.84) * vat,
                 fee(Household(annualUse = use), 2025, 8),
                 eps,
             )
+        }
     }
 
     @Test
@@ -531,7 +532,7 @@ class EneaTariffsTest {
     fun builtInRatesCanBeTurnedIntoAnOwnTable() {
         for (tariff in enea.tariffNames) {
             val table = TariffTable(enea.asTable(tariff, today))
-            for (d in listOf(day(2026, 11, 11), day(2026, 11, 14), day(2026, 11, 16)))
+            for (d in listOf(day(2026, 11, 11), day(2026, 11, 14), day(2026, 11, 16))) {
                 for (h in 0..23) {
                     val ts = d.atTime(h, 0)
                     val builtIn = price(enea, tariff, ts)
@@ -540,6 +541,7 @@ class EneaTariffsTest {
                     assertEquals(builtIn.energyPrice, p.energyPrice, 1e-6)
                     assertEquals(builtIn.distPrice, p.distPrice, 1e-6)
                 }
+            }
             assertEquals(enea.periodAt(tariff, today).fixedFee, table.fixedFee(tariff), 1e-6)
         }
     }

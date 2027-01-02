@@ -173,6 +173,7 @@
     <string name="zone_prices">%1$s + %2$s zł/kWh, %3$s zł/month</string>
     <string name="zone_prices_kwh">%1$s + %2$s zł/kWh</string>
     <string name="zone_hours_week">%1$s, workdays %2$s, weekends and holidays %3$s</string>
+    <string name="zone_hours_workdays">%1$s, workdays %2$s</string>
     <string name="tariff_own_title">%1$s — own prices</string>
     <string name="tariff_use_builtin">Back to the built-in prices</string>
     <string name="tariff_set_own">Set own prices</string>

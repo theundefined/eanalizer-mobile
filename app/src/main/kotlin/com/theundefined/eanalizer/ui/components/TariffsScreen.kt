@@ -221,11 +221,16 @@ private fun BuiltInTariff(
         .sortedBy { it.price }
         .forEach { z ->
             val workHours = zoneHours(work, z.zone)
-            val freeHours = zoneHours(free, z.zone).ifEmpty { "–" }
+            val freeHours = zoneHours(free, z.zone)
             Column {
                 Text(
-                    if (workHours == freeHours) "${z.zone}, $workHours"
-                    else stringResource(R.string.zone_hours_week, z.zone, workHours, freeHours),
+                    when {
+                        workHours == freeHours -> "${z.zone}, $workHours"
+                        freeHours.isEmpty() ->
+                            stringResource(R.string.zone_hours_workdays, z.zone, workHours)
+                        else ->
+                            stringResource(R.string.zone_hours_week, z.zone, workHours, freeHours)
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 if (freeze == null) MutedText(prices(z))
