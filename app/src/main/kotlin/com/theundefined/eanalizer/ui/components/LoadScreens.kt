@@ -87,6 +87,7 @@ fun PowerScreen(state: UiState, viewModel: EanalizerViewModel, onBack: () -> Uni
                         LoadAnalysis.NIGHT_HOURS.last + 1,
                     )
                 )
+                PriceInfoRows(a.outlookPrices, a.inputs.today)
             }
         }
         item {
@@ -170,7 +171,10 @@ fun ExtraLoadScreen(state: UiState, viewModel: EanalizerViewModel, onBack: () ->
             }
             return@SubScreen
         }
-        item { PeriodInfo(a) }
+        item {
+            PeriodInfo(a)
+            PriceInfoRows(a.outlookPrices, a.inputs.today)
+        }
         item {
             SectionCard(title = stringResource(R.string.extraload_heatpump)) {
                 DecimalField(

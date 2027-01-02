@@ -88,9 +88,9 @@ fun ParamsCard(state: UiState, onChange: ((AnalysisPrefs) -> AnalysisPrefs) -> U
         }
         MutedText(stringResource(R.string.tariff))
         val selectedTariff =
-            state.tariffs.tariffNames.firstOrNull { it.equals(prefs.tariff, ignoreCase = true) }
-                ?: state.tariffs.tariffNames.firstOrNull()
-        ChipRow(state.tariffs.tariffNames, selectedTariff, { it }) { t ->
+            state.tariffNames.firstOrNull { it.equals(prefs.tariff, ignoreCase = true) }
+                ?: state.tariffNames.firstOrNull()
+        ChipRow(state.tariffNames, selectedTariff, { it }) { t ->
             onChange { it.copy(tariff = t) }
         }
         MutedText(stringResource(R.string.settlement))
@@ -213,6 +213,8 @@ fun SummaryCard(state: UiState, onRetryPrices: () -> Unit, onOpenStorage: () -> 
         if (a.missingHours.isNotEmpty()) {
             ValueRow(stringResource(R.string.missing_hours), a.missingHours.size.toString())
         }
+        HorizontalDivider(Modifier.padding(vertical = 4.dp))
+        PriceInfoRows(r.priceInfo, a.inputs.today)
     }
 }
 
@@ -323,7 +325,7 @@ private fun DateRangeDialog(
 }
 
 @Composable
-private fun <T> ChipRow(
+internal fun <T> ChipRow(
     items: List<T>,
     selected: T?,
     label: @Composable (T) -> String,
@@ -344,7 +346,7 @@ private fun <T> ChipRow(
 }
 
 @Composable
-private fun <T> Segmented(
+internal fun <T> Segmented(
     items: List<T>,
     selected: T,
     label: @Composable (T) -> String,

@@ -6,6 +6,7 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.theundefined.eanalizer.data.remote.EneaCustomer
 import com.theundefined.eanalizer.domain.ExtraLoad
+import com.theundefined.eanalizer.domain.Household
 import com.theundefined.eanalizer.domain.NetBillingValuation
 import com.theundefined.eanalizer.domain.Period
 import com.theundefined.eanalizer.domain.StorageEconomics
@@ -48,6 +49,8 @@ data class AnalysisPrefs(
     val customTo: String? = null,
     /** Last settlement (invoice) date, ISO; the amount due is counted from it. */
     val billingDate: String? = null,
+    /** Household settings selecting the rates of the built-in tariffs. */
+    val household: Household = Household(),
 )
 
 /** Physical parameters of the simulated storage. */
@@ -194,7 +197,10 @@ class SettingsStore(context: Context) {
                 ?.let { reportPrefs = it }
         }
         str(KEY_TARIFFS)?.let { s ->
-            TariffTable.parseCsv(s).takeIf { it.zones.isNotEmpty() }?.let { tariffs = it }
+            // Just the header: a backup made without own prices.
+            TariffTable.parseCsv(s)
+                .takeIf { it.zones.isNotEmpty() || s.trim() == TariffTable.HEADER }
+                ?.let { tariffs = it }
         }
         obj[KEY_LOCAL_ONLY]?.jsonPrimitive?.booleanOrNull?.let { localOnly = it }
     }
@@ -214,17 +220,17 @@ class SettingsStore(context: Context) {
         get() = plain.getBoolean(KEY_SESSION_NOTIFIED, false)
         set(v) = plain.edit().putBoolean(KEY_SESSION_NOTIFIED, v).apply()
 
-    /** Custom tariff table; the default one when never edited or equal to the old wrong default. */
+    /**
+     * The user's own prices. A table stored by older versions that is the same as the one they came
+     * with is not the user's, so the built-in tariffs apply.
+     */
     var tariffs: TariffTable
-        get() {
-            val stored = plain.getString(KEY_TARIFFS, null) ?: return TariffTable.default()
-            val table = TariffTable.parseCsv(stored)
-            return if (table.zones.isEmpty() || TariffTable.isLegacyDefault(table))
-                TariffTable.default()
-            else table
-        }
+        get() =
+            plain.getString(KEY_TARIFFS, null)?.let {
+                TariffTable.parseCsv(it).withoutOldDefaults()
+            } ?: TariffTable.EMPTY
         set(v) {
-            if (v == TariffTable.default()) plain.edit().remove(KEY_TARIFFS).apply()
+            if (v.zones.isEmpty()) plain.edit().remove(KEY_TARIFFS).apply()
             else plain.edit().putString(KEY_TARIFFS, v.toCsv()).apply()
         }
 

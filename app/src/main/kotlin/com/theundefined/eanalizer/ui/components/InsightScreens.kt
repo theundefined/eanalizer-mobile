@@ -42,6 +42,7 @@ import com.theundefined.eanalizer.domain.AggregateRow
 import com.theundefined.eanalizer.domain.Insights
 import com.theundefined.eanalizer.domain.StorageEconomics
 import com.theundefined.eanalizer.domain.StorageScenario
+import com.theundefined.eanalizer.domain.resolve
 import com.theundefined.eanalizer.ui.Analysis
 import com.theundefined.eanalizer.ui.EanalizerViewModel
 import com.theundefined.eanalizer.ui.UiState
@@ -80,7 +81,10 @@ fun BillsScreen(state: UiState, onBack: () -> Unit) {
             item { EmptyOrLoading(state) }
             return@SubScreen
         }
-        item { PeriodInfo(a) }
+        item {
+            PeriodInfo(a)
+            PriceInfoRows(a.result.priceInfo, a.inputs.today)
+        }
         if (state.prefs.mode == SettlementMode.NET_METERING) {
             item {
                 Text(
@@ -142,7 +146,10 @@ fun StorageScreen(state: UiState, viewModel: EanalizerViewModel, onBack: () -> U
             item { EmptyOrLoading(state) }
             return@SubScreen
         }
-        item { PeriodInfo(a) }
+        item {
+            PeriodInfo(a)
+            PriceInfoRows(a.outlookPrices, a.inputs.today)
+        }
         item { StorageParamsCard(rp, viewModel) }
         item { StorageFinanceCard(state, viewModel) }
         val s = state.storage
@@ -644,8 +651,11 @@ fun ProfileScreen(state: UiState, onBack: () -> Unit) {
         }
         item { PeriodInfo(a) }
         val tariff = a.inputs.tariff
-        val zonesWorkday = a.inputs.tariffs.hourlyZones(tariff, weekend = false)
-        val zonesWeekend = a.inputs.tariffs.hourlyZones(tariff, weekend = true)
+        // Zone hours don't change in time; prices in the legend are today's.
+        val (workdays, daysOff) =
+            (0L..6L).map { a.inputs.today.plusDays(it) }.partition { Insights.isWorkday(it) }
+        val zonesWorkday = a.inputs.currentTariffs.dayZones(tariff, workdays.first())
+        val zonesWeekend = a.inputs.currentTariffs.dayZones(tariff, daysOff.first())
         val shades = zoneShades(zonesWorkday + zonesWeekend)
         item {
             var weekends by rememberSaveable { mutableStateOf(false) }
@@ -690,7 +700,7 @@ fun ProfileScreen(state: UiState, onBack: () -> Unit) {
                     if (z == null || z !in zoneNames) a.heatmap
                     else
                         Insights.heatmap(a.inputs.records) {
-                            a.inputs.tariffs.resolve(it, tariff)?.zone == z
+                            a.inputs.currentTariffs.resolve(it, tariff)?.zone == z
                         }
                 }
             SectionCard(title = stringResource(R.string.profile_heatmap)) {

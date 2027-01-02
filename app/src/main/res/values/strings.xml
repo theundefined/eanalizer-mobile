@@ -77,7 +77,7 @@
     <string name="export_before">Oddanie przed bilansowaniem</string>
     <string name="unused_credit">Niewykorzystany kredyt net-metering</string>
     <string name="zone">Strefa</string>
-    <string name="zone_price">Cena</string>
+    <string name="zone_price">Śr. cena</string>
     <string name="from_grid">Pobór</string>
     <string name="to_grid">Oddanie</string>
     <string name="zone_cost">Koszt</string>
@@ -118,7 +118,7 @@
     <string name="share_title">Udostępnij plik CSV</string>
 
     <!-- Compare -->
-    <string name="compare_info">Koszt w wybranym okresie przy bieżących ustawieniach rozliczenia, bez symulowanego magazynu. Porównanie taryf z magazynem jest w szczegółach na ekranie magazynu. Zapas to kWh, które można jeszcze pobrać w danej strefie bez płacenia jej stawki (kredyt z magazynu po pokryciu poboru).</string>
+    <string name="compare_info">Koszt w wybranym okresie przy bieżących ustawieniach rozliczenia, bez symulowanego magazynu, po cenach obowiązujących w danym czasie lub dzisiejszych — wybór w Ustawieniach. Porównanie taryf z magazynem jest w szczegółach na ekranie magazynu. Zapas to kWh, które można jeszcze pobrać w danej strefie bez płacenia jej stawki (kredyt z magazynu po pokryciu poboru).</string>
     <string name="cmp_drawn">Pobrano z sieci łącznie</string>
     <string name="cmp_covered_kwh">Pokryte z magazynu (net-metering)</string>
     <string name="cmp_energy_active">Energia czynna</string>
@@ -145,7 +145,7 @@
     <string name="legend_export">Oddanie</string>
     <string name="chart_hint">Dotknij słupka, aby zobaczyć wartości</string>
     <string name="chart_value">%1$s: pobór %2$s, oddanie %3$s</string>
-    <string name="chart_zones">Strefy taryfy %1$s (ciemniejszy kolor = droższa strefa):</string>
+    <string name="chart_zones">Strefy taryfy %1$s (ceny na dziś, ciemniejszy kolor = droższa strefa):</string>
     <string name="chart_zone_item">%1$s, %2$s/kWh</string>
     <string name="chart_zone_unknown">poza strefami taryfy</string>
     <string name="before_after_hint">Wartości przed bilansowaniem godzinowym; w nawiasie — po bilansowaniu.</string>
@@ -158,8 +158,8 @@
     <string name="and_more">…i %1$d więcej</string>
 
     <!-- Tariffs -->
-    <string name="tariffs_info">Ceny brutto zł/kWh; opłata stała zł/miesiąc. Godziny [od, do), strefa nocna gdy od &gt; do.</string>
-    <string name="reset_tariffs">Przywróć domyślne</string>
+    <string name="tariffs_info">Taryfy Enea od 2021 r. są wbudowane, razem z mrożeniem cen. Własne stałe ceny zastępują wbudowane w całym okresie, osobno dla każdej taryfy. Ceny brutto zł/kWh, opłata stała zł/miesiąc według danych gospodarstwa z Ustawień. We własnych cenach godziny [od, do), strefa nocna gdy od &gt; do.</string>
+    <string name="reset_tariffs">Usuń wszystkie własne ceny</string>
     <string name="tariff_name">Taryfa</string>
     <string name="zone_name">Strefa</string>
     <string name="day_type">Dni</string>
@@ -173,6 +173,57 @@
     <string name="dist_fee">Opłata stała [zł/mies.]</string>
     <string name="zone_hours">%1$s, %2$d–%3$d</string>
     <string name="zone_prices">%1$s + %2$s zł/kWh, %3$s zł/mies.</string>
+    <string name="zone_prices_kwh">%1$s + %2$s zł/kWh</string>
+    <string name="zone_hours_week">%1$s, robocze %2$s, weekendy i święta %3$s</string>
+    <string name="tariff_own_title">%1$s — własne ceny</string>
+    <string name="tariff_use_builtin">Wróć do cen wbudowanych</string>
+    <string name="tariff_set_own">Ustaw własne ceny</string>
+    <string name="tariff_overridden">Nieużywane — ta taryfa ma własne ceny.</string>
+    <string name="tariffs_builtin_range">Ceny wbudowane %1$s – %2$s</string>
+    <string name="tariffs_builtin_today">Obowiązują dzisiaj. Strzałki: wcześniejsze i późniejsze okresy.</string>
+    <string name="tariffs_earlier">Wcześniejszy okres</string>
+    <string name="tariffs_later">Późniejszy okres</string>
+    <string name="tariff_within_limit">Do limitu %1$s kWh: %2$s</string>
+    <string name="tariff_above_limit">Ponad limit: %1$s</string>
+    <string name="tariff_fixed_fee">Opłata stała %1$s zł/mies.</string>
+    <string name="tariff_fixed_fee_limit">Opłata stała %1$s zł/mies., po wyczerpaniu limitu %2$s zł/mies.</string>
+    <string name="tariff_provisional">Ceny energii prowizoryczne — taryfa jeszcze niezatwierdzona, przyjęto poprzednią.</string>
+
+    <!-- Prices used by a result -->
+    <string name="prices_own">Ceny: własne, stałe w całym okresie.</string>
+    <string name="prices_current">Ceny: dzisiejsze (%1$s) dla całego okresu, bez dawnego mrożenia cen.</string>
+    <string name="prices_span">Ceny %1$s – %2$s: %3$s</string>
+    <string name="prices_tariff">z taryfy</string>
+    <string name="prices_capped">cena maksymalna energii</string>
+    <string name="prices_frozen">zamrożone do limitu kWh</string>
+    <string name="prices_changes">(zmiany stawek: %1$s)</string>
+    <string name="prices_limit">limit %1$s kWh: w limicie %2$s, ponad %3$s kWh</string>
+    <string name="prices_limit_credit">limit %1$s kWh na energię po opuście (w przybliżeniu): w limicie %2$s, ponad %3$s kWh</string>
+    <string name="prices_limit_earlier">(przed okresem zużyto %1$s kWh)</string>
+    <string name="prices_note_before">Brak stawek sprzed %1$s — użyto najwcześniejszych znanych.</string>
+    <string name="prices_note_after">Brak stawek po %1$s — użyto ostatnich znanych.</string>
+    <string name="prices_note_provisional">Ceny energii od %1$s są prowizoryczne (taryfa jeszcze niezatwierdzona, przyjęto poprzednią).</string>
+    <string name="prices_note_missing">Limit mrożenia od %1$s: w danych brakuje %2$d godzin (pierwsza znana: %3$s). Ich zużycie nie pomniejszyło limitu, więc koszt może być zaniżony.</string>
+
+    <!-- Household settings -->
+    <string name="household_title">Gospodarstwo domowe</string>
+    <string name="household_info">Dane do wbudowanych taryf Enea; nie wpływają na własne ceny.</string>
+    <string name="household_prices">Ceny w analizie</string>
+    <string name="household_prices_historical">Z danego czasu</string>
+    <string name="household_prices_current">Dzisiejsze</string>
+    <string name="household_prices_historical_hint">Koszty i porównanie taryf po cenach obowiązujących w danym czasie, z mrożeniem cen. Magazyn, dodatkowe zużycie i prognozy zawsze po cenach dzisiejszych.</string>
+    <string name="household_prices_current_hint">Cała historia po dzisiejszych cenach, bez dawnego mrożenia — pokazuje, ile takie zużycie kosztowałoby teraz.</string>
+    <string name="household_phases">Liczba faz</string>
+    <string name="household_annual_use">Roczne zużycie (opłata mocowa)</string>
+    <string name="household_use_below_500">do 500 kWh</string>
+    <string name="household_use_500">500–1200 kWh</string>
+    <string name="household_use_1200">1200–2800 kWh</string>
+    <string name="household_use_2800">ponad 2800 kWh</string>
+    <string name="household_billing_months">Okres rozliczeniowy (miesiące)</string>
+    <string name="household_limit">Limit mrożenia cen (2023 i I połowa 2024)</string>
+    <string name="household_limit_basic">podstawowy</string>
+    <string name="household_limit_disability">niepełnosprawność</string>
+    <string name="household_limit_farmer">rolnik lub Karta Dużej Rodziny</string>
 
     <!-- Settings -->
     <string name="account">Konto Enea</string>
@@ -212,7 +263,7 @@
     <string name="nav_selfuse_desc">Ile produkcji PV zużywasz na miejscu</string>
     <string name="nav_data_desc">Dni, braki w danych</string>
     <string name="nav_rce_desc">Wycena energii po godzinowych cenach PSE</string>
-    <string name="nav_tariffs_desc">Ceny stref i opłaty stałe</string>
+    <string name="nav_tariffs_desc">Ceny wbudowane, także z poprzednich lat, i własne</string>
     <string name="screen_bills">Rachunki miesięczne</string>
     <string name="screen_storage">Magazyn energii</string>
     <string name="screen_yoy">Rok do roku</string>
@@ -221,7 +272,7 @@
     <string name="settings_analysis">Analiza</string>
     <string name="recalculate">Przelicz</string>
     <!-- Bills -->
-    <string name="bills_info">Rozliczenie każdego miesiąca w wybranej taryfie, przy bieżących ustawieniach rozliczenia, bez symulowanego magazynu. Układ zbliżony do faktury — nie jest jej kopią.</string>
+    <string name="bills_info">Rozliczenie każdego miesiąca w wybranej taryfie, przy bieżących ustawieniach rozliczenia, bez symulowanego magazynu, po cenach wybranych w Ustawieniach. Układ zbliżony do faktury — nie jest jej kopią.</string>
     <string name="bills_net_metering">W net-meteringu energia oddana jest rozliczana w całym okresie, nie co miesiąc — rachunki nie uwzględniają tej ulgi.</string>
     <string name="bills_energy">Energia</string>
     <string name="bills_distribution">Dystrybucja</string>
@@ -230,7 +281,7 @@
     <string name="bills_fixed">Opłaty stałe</string>
     <string name="bills_total">Do zapłaty</string>
     <!-- Storage -->
-    <string name="storage_info">Symulacja magazynu różnej pojemności (ta sama taryfa i rozliczenie). Pozostałe raporty liczą bez magazynu — dane z licznika już uwzględniają ewentualny istniejący magazyn. Oszczędności przeliczone na rok, zysk w horyzoncie uwzględnia degradację, wzrost cen i dyskonto.</string>
+    <string name="storage_info">Symulacja magazynu różnej pojemności (ta sama taryfa i rozliczenie). Pozostałe raporty liczą bez magazynu — dane z licznika już uwzględniają ewentualny istniejący magazyn. Koszty liczone po dzisiejszych cenach, więc różnią się od kosztów z innych raportów. Oszczędności przeliczone na rok, zysk w horyzoncie uwzględnia degradację, wzrost cen i dyskonto.</string>
     <string name="storage_price">Cena magazynu [zł/kWh pojemności]</string>
     <string name="storage_price_hint">Cena za kWh pojemności (np. 2500 zł/kWh) plus koszt stały niezależny od pojemności (falownik hybrydowy, montaż).</string>
     <string name="storage_capacity_col">Pojemność</string>
@@ -292,7 +343,7 @@
     <string name="profile_workdays">Dni robocze</string>
     <string name="profile_weekends">Weekendy i święta</string>
     <string name="profile_unit">Średnio kWh w danej godzinie.</string>
-    <string name="profile_tariff_zones">Strefy taryfy %1$s (pasek pod wykresem):</string>
+    <string name="profile_tariff_zones">Strefy taryfy %1$s (ceny na dziś, pasek pod wykresem):</string>
     <string name="profile_workdays_short">Robocze</string>
     <string name="profile_weekends_short">Weekend</string>
     <string name="tariff_zone_legend">%1$s: %2$s, %3$s/kWh</string>
@@ -352,7 +403,7 @@
     <string name="billing_paid">Wpłacone prognozy</string>
     <string name="billing_due">Do dopłaty</string>
     <string name="billing_overpaid">Nadpłata</string>
-    <string name="billing_hint">Szacunek według cennika z tabeli taryf, bez magazynu, z wybranym sposobem rozliczenia. Do końca okresu rozliczeniowego kwota będzie rosła.</string>
+    <string name="billing_hint">Szacunek bez magazynu, z wybranym sposobem rozliczenia. Do końca okresu rozliczeniowego kwota będzie rosła.</string>
     <string name="billing_chart_open">Wykres w czasie i porównanie z rokiem wcześniej</string>
     <string name="screen_billing_chart">Rozliczenie w czasie</string>
     <string name="billing_chart_credit">Niewykorzystany kredyt</string>
@@ -369,9 +420,9 @@
     <string name="billing_chart_year_ago">Rok wcześniej (%1$s)</string>
     <string name="billing_chart_previous_end">Rok wcześniej na koniec cyklu (%1$s)</string>
     <string name="billing_chart_no_previous">Brak danych z roku wcześniej do porównania.</string>
-    <string name="billing_chart_hint">Każdy dzień pokazuje stan tak, jakby rozliczenie nastąpiło tego dnia (opłaty stałe za dni, bez magazynu, według obecnego cennika i ustawień). Linia przerywana to ten sam okres rok wcześniej — od daty rozliczenia sprzed roku przez 12 miesięcy, więc widać, jak kredyt topniał zimą.</string>
-    <string name="billing_chart_hint_none">Każdy dzień pokazuje koszt tak, jakby rozliczenie nastąpiło tego dnia (opłaty stałe za dni, bez magazynu, według obecnego cennika). Linia przerywana to ten sam okres rok wcześniej — od daty rozliczenia sprzed roku przez 12 miesięcy.</string>
-    <string name="billing_chart_hint_nb">Każdy punkt pokazuje stan tak, jakby rozliczenie nastąpiło tego dnia (opłaty stałe za dni, bez magazynu), według obecnego cennika i ustawień, liczony co 7 dni i na koniec danych. Depozyt powstaje z oddanej energii po zakończeniu miesiąca. Linia przerywana to ten sam okres rok wcześniej (12 miesięcy od daty rozliczenia sprzed roku).</string>
+    <string name="billing_chart_hint">Każdy dzień pokazuje stan tak, jakby rozliczenie nastąpiło tego dnia (opłaty stałe za dni, bez magazynu, po cenach wybranych w Ustawieniach). Linia przerywana to ten sam okres rok wcześniej — od daty rozliczenia sprzed roku przez 12 miesięcy, więc widać, jak kredyt topniał zimą.</string>
+    <string name="billing_chart_hint_none">Każdy dzień pokazuje koszt tak, jakby rozliczenie nastąpiło tego dnia (opłaty stałe za dni, bez magazynu, po cenach wybranych w Ustawieniach). Linia przerywana to ten sam okres rok wcześniej — od daty rozliczenia sprzed roku przez 12 miesięcy.</string>
+    <string name="billing_chart_hint_nb">Każdy punkt pokazuje stan tak, jakby rozliczenie nastąpiło tego dnia (opłaty stałe za dni, bez magazynu), po cenach wybranych w Ustawieniach, liczony co 7 dni i na koniec danych. Depozyt powstaje z oddanej energii po zakończeniu miesiąca. Linia przerywana to ten sam okres rok wcześniej (12 miesięcy od daty rozliczenia sprzed roku).</string>
     <string name="billing_date">Data ostatniego rozliczenia</string>
     <string name="billing_clear">Usuń</string>
     <string name="billing_paid_field">Wpłaty od rozliczenia [zł]</string>
@@ -395,7 +446,7 @@
     <string name="deposit_expiring">Wygasa</string>
     <string name="deposit_refund_short">Zwrot</string>
     <string name="deposit_balance">Saldo</string>
-    <string name="deposit_forecast_hint">Koszt energii czynnej przyszłych miesięcy przyjęty jak rok wcześniej (lub średnia). Nowy depozyt z przyszłej produkcji jest zużywany po obecnym i wygasa później, więc nie zmienia prognozy.</string>
+    <string name="deposit_forecast_hint">Koszt energii czynnej przyszłych miesięcy policzony ze zużycia rok wcześniej (lub średniego) po dzisiejszych cenach. Nowy depozyt z przyszłej produkcji jest zużywany po obecnym i wygasa później, więc nie zmienia prognozy.</string>
 
     <!-- Base load and peaks -->
     <string name="screen_power">Zużycie w tle i szczyty</string>
@@ -404,7 +455,7 @@
     <string name="baseload_no_data">Brak danych z godzin nocnych w tym okresie.</string>
     <string name="baseload_power">Stały pobór</string>
     <string name="baseload_annual">Rocznie</string>
-    <string name="baseload_cost">Koszt roczny (taryfa %1$s)</string>
+    <string name="baseload_cost">Koszt roczny po dzisiejszych cenach (taryfa %1$s)</string>
     <string name="baseload_share">Udział w poborze</string>
     <string name="baseload_power_short">Pobór</string>
     <string name="baseload_days">Dni</string>
@@ -424,7 +475,7 @@
     <!-- Extra load what-if -->
     <string name="screen_extraload">Pompa ciepła i auto elektryczne</string>
     <string name="nav_extraload_desc">Ile wzrośnie rachunek i czy zmienić taryfę</string>
-    <string name="extraload_info">Symulacja dodatkowego zużycia dodanego do danych z licznika w wybranym okresie. Nadwyżka z PV w danej godzinie najpierw pokrywa nowe zużycie.</string>
+    <string name="extraload_info">Symulacja dodatkowego zużycia dodanego do danych z licznika w wybranym okresie. Koszty przed i po liczone po dzisiejszych cenach, więc różnią się od kosztów z innych raportów. Nadwyżka z PV w danej godzinie najpierw pokrywa nowe zużycie.</string>
     <string name="extraload_heatpump">Pompa ciepła</string>
     <string name="extraload_heatpump_kwh">Zużycie roczne [kWh]</string>
     <string name="extraload_heatpump_hint">Rozłożone na miesiące jak typowe zapotrzebowanie na ciepło w Polsce (najwięcej zimą, latem ciepła woda), równo w ciągu doby.</string>
@@ -475,7 +526,7 @@
     <string name="privacy_policy">Polityka prywatności</string>
     <string name="privacy_policy_url" translatable="false">https://theundefined.github.io/eanalizer-mobile/privacy.html</string>
     <string name="backup">Kopia zapasowa</string>
-    <string name="backup_hint">Plik ZIP z pobranymi i zaimportowanymi danymi (Enea usuwa starsze dane ze strony) oraz ustawieniami raportów i tabelą taryf. Bez haseł i sesji. Przywracanie niczego nie nadpisuje mniejszą ilością danych. Android może też sam zachować te dane w kopii na koncie Google.</string>
+    <string name="backup_hint">Plik ZIP z pobranymi i zaimportowanymi danymi (Enea usuwa starsze dane ze strony) oraz ustawieniami raportów i własnymi cenami taryf. Bez haseł i sesji. Przywracanie niczego nie nadpisuje mniejszą ilością danych. Android może też sam zachować te dane w kopii na koncie Google.</string>
     <string name="backup_create">Utwórz kopię (ZIP)</string>
     <string name="backup_restore">Przywróć z kopii</string>
     <string name="backup_saved">Kopia zapisana (pliki z danymi: %1$d)</string>

@@ -17,9 +17,11 @@ import com.theundefined.eanalizer.domain.DynamicTariffResult
 import com.theundefined.eanalizer.domain.ExtraLoad
 import com.theundefined.eanalizer.domain.Heatmap
 import com.theundefined.eanalizer.domain.HourlyRecord
+import com.theundefined.eanalizer.domain.HouseholdTariffs
 import com.theundefined.eanalizer.domain.MonthlyBill
 import com.theundefined.eanalizer.domain.NetBillingResult
 import com.theundefined.eanalizer.domain.Peaks
+import com.theundefined.eanalizer.domain.PriceInfo
 import com.theundefined.eanalizer.domain.RceResult
 import com.theundefined.eanalizer.domain.SelfUseMonth
 import com.theundefined.eanalizer.domain.StorageUsage
@@ -44,6 +46,7 @@ data class ComparisonRow(
      */
     val totalKwh: Double = 0.0,
     val coveredKwh: Double? = null,
+    val priceInfo: PriceInfo = PriceInfo(),
 )
 
 /** Volume and cost split of one tariff zone in the comparison. */
@@ -96,15 +99,23 @@ data class Analysis(
     val depositForecast: List<DepositForecastMonth>,
     val baseLoad: BaseLoad?,
     val peaks: Peaks,
+    /** Today's prices used by the outlooks (storage, extra load, base load, deposit forecast). */
+    val outlookPrices: PriceInfo,
 )
 
 /** What [Analysis] was computed from. */
 class AnalysisInputs(
+    /** All stored data, not just the period. */
+    val allRecords: List<HourlyRecord>,
     val records: List<HourlyRecord>,
     /** Net-billing: records of up to 12 months before the period. */
     val history: List<HourlyRecord>,
     val prefs: AnalysisPrefs,
-    val tariffs: TariffTable,
+    /** Prices of the analysis: in force at the time or today's ones, as set by the user. */
+    val tariffs: HouseholdTariffs,
+    /** Today's prices for the whole range, for outlooks; [today] is the day they come from. */
+    val currentTariffs: HouseholdTariffs,
+    val today: LocalDate,
     val tariff: String,
     val netMeteringRatio: Double?,
     val rce: Map<LocalDateTime, Double>,
@@ -211,7 +222,8 @@ data class UiState(
     val demo: Boolean = false,
     val lastSync: Long = 0L,
     val prefs: AnalysisPrefs = AnalysisPrefs(),
-    val tariffs: TariffTable = TariffTable.default(),
+    /** The user's own constant prices; the built-in tariffs apply to the rest. */
+    val tariffs: TariffTable = TariffTable.EMPTY,
     val customers: List<EneaCustomer> = emptyList(),
     val customerNumber: String? = null,
     /** Non-null while the user has to pick one of several customers. */
@@ -237,4 +249,9 @@ data class UiState(
     val dynamic: DynamicState = DynamicState(),
     val billingTimeline: BillingTimelineState = BillingTimelineState(),
     val extraLoad: ExtraLoadState = ExtraLoadState(),
-)
+) {
+    /** Names of the tariffs to choose from (built-in and own). */
+    val tariffNames: List<String> by lazy {
+        HouseholdTariffs(tariffs, prefs.household, LocalDate.now()).tariffNames
+    }
+}
