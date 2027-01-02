@@ -586,9 +586,9 @@ class EneaTariffs(
         tariffNames.flatMap { t -> periods(t).map { it.start } }.distinct().sorted()
 
     /** Rows of [tariff] as an own price table with the list prices of [day]. */
-    fun asTable(tariff: String, day: LocalDate): List<TariffZone> {
+    fun asTable(tariff: String, day: LocalDate, prosumer: Boolean = false): List<TariffZone> {
         val name = canonical(tariff)
-        val period = periodAt(name, day)
+        val period = periodAt(name, day, prosumer)
         fun rows(type: DayType, hours: List<String>): List<TariffZone> {
             val starts = (0..23).filter { it == 0 || hours[it] != hours[it - 1] }
             return starts.mapIndexed { i, start ->

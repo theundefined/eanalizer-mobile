@@ -546,6 +546,10 @@ class EneaTariffsTest {
                 }
             }
             assertEquals(enea.periodAt(tariff, today).fixedFee, table.fixedFee(tariff), 1e-6)
+            val day2027 = day(2027, 1, 2)
+            val prosumer = TariffTable(enea.asTable(tariff, day2027, prosumer = true))
+            val fee = enea.periodAt(tariff, day2027, prosumer = true).fixedFee
+            assertEquals(fee, prosumer.fixedFee(tariff), 1e-6)
         }
     }
 

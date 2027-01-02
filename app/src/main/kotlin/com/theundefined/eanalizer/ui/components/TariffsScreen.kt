@@ -64,6 +64,7 @@ fun TariffsScreen(state: UiState, viewModel: EanalizerViewModel, onBack: () -> U
     val currentPeriod = periodStarts.indexOfLast { it <= today }.coerceAtLeast(0)
     var period by remember(builtIn) { mutableIntStateOf(currentPeriod) }
     val day = periodStarts[period]
+    val prosumer = state.analysis?.result?.prosumer ?: false
     val ownNames = state.tariffs.tariffNames
     fun isOwn(name: String) = ownNames.any { it.equals(name, ignoreCase = true) }
 
@@ -169,7 +170,7 @@ fun TariffsScreen(state: UiState, viewModel: EanalizerViewModel, onBack: () -> U
             item(key = name) {
                 SectionCard(title = name) {
                     BuiltInTariff(
-                        builtIn.periodAt(name, day, state.analysis?.result?.prosumer ?: false),
+                        builtIn.periodAt(name, day, prosumer),
                         // Zone hours are the same in every week.
                         (0L..6L)
                             .map { day.plusDays(it) }
@@ -185,7 +186,7 @@ fun TariffsScreen(state: UiState, viewModel: EanalizerViewModel, onBack: () -> U
                             onClick = {
                                 // Today's prices, whichever period is being viewed.
                                 viewModel.saveTariffs(
-                                    TariffTable(zones + builtIn.asTable(name, today))
+                                    TariffTable(zones + builtIn.asTable(name, today, prosumer))
                                 )
                             }
                         ) {
