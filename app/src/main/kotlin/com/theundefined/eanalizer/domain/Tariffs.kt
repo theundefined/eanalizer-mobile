@@ -192,21 +192,23 @@ class TariffTable(val zones: List<TariffZone>) : TariffSource {
             fun rows(type: DayType, hours: List<ZonePrice?>): List<TariffZone> {
                 val starts = (0..23).filter { hours[it] != hours[(it + 23) % 24] }
                 // The last range may go over midnight; without any change it is the whole day.
-                return starts.ifEmpty { listOf(0) }.mapIndexedNotNull { i, start ->
-                    val end = starts.getOrNull(i + 1) ?: starts.firstOrNull() ?: 24
-                    hours[start]?.let { p ->
-                        TariffZone(
-                            tariff,
-                            p.zone,
-                            type,
-                            start,
-                            if (end == 0) 24 else end,
-                            p.energyPrice,
-                            p.distPrice,
-                            fee,
-                        )
+                return starts
+                    .ifEmpty { listOf(0) }
+                    .mapIndexedNotNull { i, start ->
+                        val end = starts.getOrNull(i + 1) ?: starts.firstOrNull() ?: 24
+                        hours[start]?.let { p ->
+                            TariffZone(
+                                tariff,
+                                p.zone,
+                                type,
+                                start,
+                                if (end == 0) 24 else end,
+                                p.energyPrice,
+                                p.distPrice,
+                                fee,
+                            )
+                        }
                     }
-                }
             }
             return if (work == free) rows(DayType.ALL, work)
             else rows(DayType.WEEKDAY, work) + rows(DayType.WEEKEND, free)

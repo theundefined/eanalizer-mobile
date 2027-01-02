@@ -338,7 +338,7 @@ class LocalFilesAppTest {
         waitFor(zl(cost2025("G11")))
         open(R.string.screen_compare)
         waitFor(str(R.string.prices_note_unpriced, "G12", 0, "").substringBefore(" 0 "))
-        screenshot("compare")
+        screenshot("compare-note")
         // G12w heads the list as the cheapest one, although G12 without some hours costs less.
         list().performScrollToIndex(0)
         compose
@@ -346,6 +346,15 @@ class LocalFilesAppTest {
             .onFirst()
             .assertTextEquals("G12w")
         waitFor(str(R.string.cheapest))
+        screenshot("compare")
+        compose.onAllNodesWithContentDescription(str(R.string.back)).onFirst().performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithContentDescription(str(R.string.settings)).onFirst().performClick()
+        waitFor(str(R.string.screen_tariffs))
+        open(R.string.screen_tariffs)
+        val hours = str(R.string.day_weekday) + " 6–22; " + str(R.string.day_weekend) + " 6–22"
+        waitFor(str(R.string.tariff_unpriced, hours))
+        screenshot("tariffs")
     }
 
     @Test

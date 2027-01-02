@@ -492,9 +492,8 @@ class EneaTariffs(
         ): Double {
             val imported = byPeriod.values.sumOf { it.import }
             fun weight(v: Volume) = if (imported > 0) v.import else v.hours.toDouble()
-            val sum = byPeriod.entries.sumOf { (p, v) ->
-                weight(v) * p.blended(zone, shares.of(p)).price
-            }
+            val sum =
+                byPeriod.entries.sumOf { (p, v) -> weight(v) * p.blended(zone, shares.of(p)).price }
             return sum / byPeriod.values.sumOf { weight(it) }
         }
 

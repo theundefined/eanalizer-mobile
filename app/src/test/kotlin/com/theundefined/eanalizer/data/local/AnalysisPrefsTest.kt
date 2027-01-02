@@ -43,7 +43,8 @@ class AnalysisPrefsTest {
             household.copy(freezeLimit = FreezeLimit.KWH_3000, prices = PriceMode.HISTORICAL)
         assertEquals(prefs.copy(household = expected), AnalysisPrefs.decode(text))
         for (bad in listOf("null", "5", """{"phases":"trzy"}""")) {
-            val broken = """{"period":"ALL","tariff":"G12w","mode":"NET_METERING","household":$bad}"""
+            val broken =
+                """{"period":"ALL","tariff":"G12w","mode":"NET_METERING","household":$bad}"""
             assertEquals(bad, prefs, AnalysisPrefs.decode(broken, missingHousehold = household))
         }
         assertEquals(Period.LAST_365_DAYS, AnalysisPrefs.decode("""{"period":"X"}""")?.period)
