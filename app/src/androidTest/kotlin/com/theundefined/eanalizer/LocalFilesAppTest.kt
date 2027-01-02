@@ -123,13 +123,16 @@ class LocalFilesAppTest {
         offline = on
     }
 
-    private fun prepare(prefs: String? = null) {
+    private fun prepare(
+        prefs: String? = null,
+        files: List<String> = listOf("enea/2024.csv", "enea/2025.csv"),
+    ) {
         val data = File(app.filesDir, "enea").apply { deleteRecursively() }
         File(app.filesDir, "prices").deleteRecursively()
         val imported = File(data, "imported").apply { mkdirs() }
-        for (name in listOf("2024.csv", "2025.csv")) {
-            instrumentation.context.assets.open("enea/$name").use { input ->
-                File(imported, name).outputStream().use { input.copyTo(it) }
+        for (name in files) {
+            instrumentation.context.assets.open(name).use { input ->
+                File(imported, name.substringAfter('/')).outputStream().use { input.copyTo(it) }
             }
         }
         app.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -206,6 +209,58 @@ class LocalFilesAppTest {
         open(R.string.screen_compare)
         for (tariff in listOf("G11", "G12", "G12w")) waitFor(zl(cost2025(tariff)))
         screenshot("compare")
+    }
+
+    @Test
+    fun priceFreezeLimitIsExplained() {
+        prepare(
+            """{"period":"ALL"}""",
+            files = listOf("enea-freeze/2023.csv", "enea-freeze/2024.csv"),
+        )
+        val tariffs = golden.getJSONObject("freeze").getJSONObject("tariffs")
+        fun total(tariff: String) =
+            tariffs.getJSONObject(tariff).getJSONObject("plain").getDouble("totalCost")
+        waitFor(zl(total("G11")))
+        waitFor(str(R.string.prices_frozen))
+        screenshot("main-summary")
+        open(R.string.screen_compare)
+        for (tariff in listOf("G11", "G12", "G12w")) waitFor(zl(total(tariff)))
+        screenshot("compare")
+    }
+
+    @Test
+    fun tariffsAndHouseholdSettings() {
+        prepare()
+        waitFor(zl(cost2025("G11")))
+        compose.onAllNodesWithContentDescription(str(R.string.settings)).onFirst().performClick()
+        waitFor(str(R.string.household_limit))
+        screenshot("household")
+        open(R.string.screen_tariffs)
+        waitFor(str(R.string.tariffs_builtin_today))
+        screenshot("tariffs")
+        // Browse back to the price freeze.
+        val frozen = str(R.string.tariff_within_limit, "1500", "")
+        repeat(30) {
+            if (nodes(frozen).fetchSemanticsNodes().isNotEmpty() || scrollTo(frozen))
+                return@repeat
+            scrollTo(str(R.string.tariffs_builtin_range, "", "").substringBefore(" –").trim())
+            compose
+                .onAllNodesWithContentDescription(str(R.string.tariffs_earlier))
+                .onFirst()
+                .performClick()
+            compose.waitForIdle()
+        }
+        waitFor(frozen)
+        screenshot("tariffs-freeze")
+        // Own prices of one tariff and back to the built-in ones.
+        waitFor(str(R.string.tariff_set_own))
+        nodes(str(R.string.tariff_set_own)).onFirst().performClick()
+        waitFor(str(R.string.tariff_own_title, "G11"))
+        screenshot("tariffs-own")
+        waitFor(str(R.string.tariff_use_builtin))
+        nodes(str(R.string.tariff_use_builtin)).onFirst().performClick()
+        compose.waitForIdle()
+        nodes(str(R.string.tariff_use_builtin)).assertCountEquals(0)
     }
 
     @Test
